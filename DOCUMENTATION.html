@@ -1,0 +1,4213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mizan-Tepi University Campus Portal — Documentation</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#555; --line:#c9ccd1; --accent:#0b5c3b; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink);
+         font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1,h2,h3,h4 { color: var(--accent); line-height: 1.25; }
+  h1 { font-size: 22pt; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+  h2 { font-size: 16pt; margin-top: 26px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  h3 { font-size: 13pt; margin-top: 20px; }
+  h4 { font-size: 11.5pt; }
+  a { color: #0a4f8a; text-decoration: none; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt;
+         background: #f2f4f6; padding: 1px 4px; border-radius: 3px; }
+  pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 5px;
+        padding: 8px 10px; overflow: visible; white-space: pre-wrap;
+        word-break: break-word; font-size: 9pt; }
+  pre code { background: none; padding: 0; }
+  blockquote { border-left: 4px solid var(--accent); background: #f3f8f5;
+               margin: 10px 0; padding: 6px 12px; color: #333; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 4px 7px; text-align: left;
+           vertical-align: top; }
+  th { background: #eef3f0; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+  img { max-width: 100%; }
+  .mermaid-wrap { page-break-inside: avoid; break-inside: avoid; margin: 10px 0; }
+  .mermaid { background: #fff; border: 0; text-align: center; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  h1,h2,h3,h4 { page-break-after: avoid; break-after: avoid; }
+  pre, table, blockquote { page-break-inside: avoid; break-inside: avoid; }
+  ul, ol { margin-top: 4px; }
+  @page { size: A4; margin: 14mm 13mm; }
+</style>
+</head>
+<body>
+<h1>Mizan-Tepi University Campus Portal</h1>
+<h2>Full Project Documentation</h2>
+<p><strong>Project:</strong> Mizan-Tepi University (MTU) Campus Services Portal
+<strong>Type:</strong> Full-stack web application (single-page front end + REST API)
+<strong>Version:</strong> 1.0.0
+<strong>Document basis:</strong> This document is derived directly from the project source code
+(<code>server/</code>, <code>shared/</code>, <code>src/</code>, <code>test/</code>) and describes the system exactly as it is
+implemented.</p>
+<hr>
+<h2>Table of Contents</h2>
+<ol>
+<li><a href="#1-introduction">Introduction</a></li>
+<li><a href="#2-system-overview">System Overview</a></li>
+<li><a href="#3-technology-stack">Technology Stack</a></li>
+<li><a href="#4-system-architecture">System Architecture</a></li>
+<li><a href="#5-project-structure">Project Structure</a></li>
+<li><a href="#6-database-design">Database Design</a></li>
+<li><a href="#7-roles--access-control">Roles &amp; Access Control</a></li>
+<li><a href="#8-feature-walkthrough">Feature Walkthrough</a></li>
+<li><a href="#9-api-reference">API Reference</a></li>
+<li><a href="#10-key-workflows">Key Workflows</a></li>
+<li><a href="#11-security">Security</a></li>
+<li><a href="#12-testing--verification">Testing &amp; Verification</a></li>
+<li><a href="#13-setup-configuration--deployment">Setup, Configuration &amp; Deployment</a></li>
+<li><a href="#14-limitations--future-work">Limitations &amp; Future Work</a></li>
+<li><a href="#15-conclusion">Conclusion</a></li>
+</ol>
+<ul>
+<li><a href="#appendix-a--demo-accounts">Appendix A — Demo Accounts</a></li>
+<li><a href="#appendix-b--file-inventory">Appendix B — File Inventory</a></li>
+<li><a href="#appendix-c--glossary">Appendix C — Glossary</a></li>
+<li><a href="#appendix-d--full-request-routing-map">Appendix D — Full Request Routing Map</a></li>
+<li><a href="#appendix-e--arrow-flows-submit--queue--receiver">Appendix E — Arrow Flows: Submit → Queue → Receiver</a></li>
+<li><a href="#appendix-f--mermaid-flowcharts-24-direct-queues">Appendix F — Mermaid Flowcharts (24 Direct Queues)</a></li>
+<li><a href="#appendix-g--mermaid-the-two-non-direct-queues">Appendix G — Mermaid: The Two Non-Direct Queues</a></li>
+</ul>
+<hr>
+<h2>1. Introduction</h2>
+<h3>1.1 Purpose</h3>
+<p>The <strong>Mizan-Tepi University Campus Portal</strong> is a runnable campus-services
+application that digitises the day-to-day academic and administrative
+interactions between a university&#39;s students, academic staff, and its
+administrative offices. It provides a single web portal where each campus role
+signs in and sees exactly the pages and work queues that belong to that role.</p>
+<p>The system is an <strong>MVP (minimum viable product) / starter application</strong> intended
+for local evaluation and demonstration. It is not a complete production
+university ERP.</p>
+<h3>1.2 Problem Statement</h3>
+<p>University campuses handle a large number of routine requests — transcripts,
+enrollment letters, certificates, grade appeals, course changes, dormitory
+applications, club and event approvals, internships, thesis tracking,
+graduation, and clearance. When these are handled on paper or by e-mail they are
+hard to route, track, and audit, and the student rarely knows which office owns
+their request or what the current status is.</p>
+<p>This project addresses that by providing:</p>
+<ul>
+<li><strong>One submission point per request type</strong>, with the system forwarding each
+request to the office that actually owns the work.</li>
+<li><strong>A visible status</strong> for every request, for both the student and the office.</li>
+<li><strong>A tangible outcome</strong> for the common document requests: a printable,
+QR-verifiable transcript, enrollment letter, or certificate that can be saved
+as a PDF.</li>
+<li><strong>An audit trail</strong> of sensitive actions (grades, payments, clearance, holds,
+account changes).</li>
+</ul>
+<h3>1.3 Objectives</h3>
+<ol>
+<li>Cover the campus roles requested by the institution with a real, working
+workspace for each (23 roles, 26 work-queue modules).</li>
+<li>Implement the core academic flows end to end: onboarding/admissions, course
+registration, attendance, grading, transcripts, fees, clearance, and holds.</li>
+<li>Route each student request to its owning office and let only that office
+update it.</li>
+<li>Produce tangible, downloadable documents (transcript, enrollment letter,
+certificate of enrollment) with an <strong>Official</strong> stamp that unlocks once the
+matching request is completed.</li>
+<li>Enforce role-based access control on every API endpoint and every page.</li>
+<li>Keep an auditable log of sensitive operations.</li>
+</ol>
+<h3>1.4 Scope</h3>
+<p><strong>In scope</strong></p>
+<ul>
+<li>Email + password authentication with JSON Web Tokens.</li>
+<li>A first-login admission/onboarding workflow for every role except the
+Admissions Officer, gated until approved.</li>
+<li>Student self-service: profile, digital ID, course add/drop, timetable, degree
+audit, grades &amp; GPA, transcript, letters &amp; certificates, evaluations, fees,
+attendance, holds, clearance, and student requests.</li>
+<li>Instructor: classes, roster, attendance (manual <strong>and</strong> automatic via a
+digital-ID wall scanner), grade entry, at-risk alerts, teaching-services queue.</li>
+<li>Office work queues for all 23 roles / 26 modules.</li>
+<li>Registrar, Department Head, Dean, Advisor, Admissions, Finance, Library,
+Dormitory, Laboratory, Student Affairs, Security, Clinic, Cafeteria, IT, HR,
+Research, Career/Alumni, Quality Assurance, Executive, and Parent/Guardian
+functionality as role-specific queues and views.</li>
+<li>Document generation and QR verification.</li>
+<li>An audit log.</li>
+</ul>
+<p><strong>Out of scope (explicitly simulated or deferred)</strong></p>
+<ul>
+<li>Real payment settlement (payments are recorded in the database only).</li>
+<li>Official, cryptographically-signed PDF generation (printing uses the
+browser&#39;s &quot;Save as PDF&quot;).</li>
+<li>Real institutional identity management / SSO.</li>
+<li>Clinical, counselling, guardian, and disciplinary case management beyond
+status tracking (sensitive details are deliberately not stored).</li>
+</ul>
+<h3>1.5 Intended Users</h3>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>What they get</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Student</strong></td>
+<td>Self-service academic portal and request submission.</td>
+</tr>
+<tr>
+<td><strong>Faculty / Instructor</strong></td>
+<td>Class and attendance management, grading, teaching queue.</td>
+</tr>
+<tr>
+<td><strong>Department Head</strong></td>
+<td>Department planning, offerings, student records, clearance.</td>
+</tr>
+<tr>
+<td><strong>School / College Head (Dean)</strong></td>
+<td>School-level approvals and appeals.</td>
+</tr>
+<tr>
+<td><strong>Registrar</strong></td>
+<td>Central academic records, documents, holds, audit, student-request queue.</td>
+</tr>
+<tr>
+<td><strong>Academic Advisor</strong></td>
+<td>Advising, course plans, student-request queue.</td>
+</tr>
+<tr>
+<td><strong>Admissions Officer</strong></td>
+<td>Review, approve, and reject applications.</td>
+</tr>
+<tr>
+<td><strong>Administrative offices</strong></td>
+<td>Dedicated work queues for their function.</td>
+</tr>
+<tr>
+<td><strong>University Executive</strong></td>
+<td>KPIs, policy/senate decisions, audit.</td>
+</tr>
+<tr>
+<td><strong>Parent / Guardian</strong></td>
+<td>Read-only summary of a linked student.</td>
+</tr>
+</tbody></table>
+<h3>1.6 Terminology</h3>
+<ul>
+<li><strong>Role</strong> — one of the 23 campus identities; determines pages and permissions.</li>
+<li><strong>Module</strong> (<code>moduleKey</code>) — a named work queue belonging to one or more roles
+(e.g. <code>housing</code>, <code>student-requests</code>, <code>library-services</code>).</li>
+<li><strong>Category</strong> — a request/work-item type inside a module (e.g. <code>transcript</code>,
+<code>roommate</code>, <code>grade-appeal</code>).</li>
+<li><strong>Work item</strong> — a row in <code>campus_workflows</code>: a submitted request with a status.</li>
+<li><strong>Routed request</strong> — a student request whose category is forwarded from the
+central <code>student-requests</code> queue to its owning office.</li>
+<li><strong>Official document</strong> — a transcript/letter/certificate stamped &quot;official&quot;
+once the matching request reaches <code>approved</code>/<code>completed</code>.</li>
+</ul>
+<hr>
+<h2>2. System Overview</h2>
+<h3>2.1 What the system does</h3>
+<p>The portal is a role-driven application. A user signs in, and the front end asks
+the API who they are (<code>GET /api/auth/me</code>) and then renders a navigation menu
+built from a <strong>static role → modules map</strong> plus a set of <strong>base pages</strong>. Every
+API call carries a JWT; the server independently re-checks the caller&#39;s role
+against the <code>allow(...)</code> list on each route, so the front end never has the
+final say on permissions.</p>
+<p>Behind the pages is a set of shared &quot;office queues&quot; (<code>campus_workflows</code>). A
+student submits a request once; the system determines the <strong>owning office</strong> from
+the request category and forwards it there. Offices see their own items plus any
+student requests routed to them, and only the owning office can change status.</p>
+<h3>2.2 Roles at a glance</h3>
+<p>The system defines <strong>23 roles</strong> (<code>shared/roles.js → roleDefinitions</code>):</p>
+<p>Student · Faculty/Instructor · Department Head · Dean · Registrar ·
+Admissions Officer · Academic Advisor · Finance · Examination Office · Library ·
+Dormitory/Housing · Student Affairs · Campus Security · Health Clinic ·
+Cafeteria Services · Laboratory/Property · IT Administrator · HR Office ·
+Research/Postgraduate · Career/Alumni · Quality Assurance · University Executive ·
+Parent/Guardian.</p>
+<p>Each role has exactly one fixed demo account (<code>&lt;name&gt;@campus.test</code>) and a set of
+assigned work-queue modules.</p>
+<h3>2.3 High-level feature map</h3>
+<pre><code>                         ┌─────────────────────────────────────────────┐
+                         │        Mizan-Tepi University Portal          │
+                         └─────────────────────────────────────────────┘
+                                            │
+        ┌───────────────────┬───────────────┼───────────────┬───────────────────┐
+        │                   │               │               │                   │
+   ┌─────────┐        ┌───────────┐   ┌───────────┐   ┌───────────┐      ┌─────────────┐
+   │ Student │        │ Academic  │   │ Registrar │   │  Campus   │      │  Executive  │
+   │  Portal │        │   Staff   │   │  / Docs   │   │  Offices  │      │  / Guardian │
+   └─────────┘        └───────────┘   └───────────┘   └───────────┘      └─────────────┘
+   • Overview          • My classes    • Directory     • Finance           • KPIs
+   • Digital ID        • Attendance    • Transcripts   • Library           • Policy/senate
+   • Registration      • Grading       • Certificates  • Housing           • Audit
+   • Timetable         • At-risk       • Holds         • Lab/Property      • Guardian
+   • Degree audit      • Teaching      • Audit log     • Affairs           │  summary
+   • Grades/GPA        │  services     • Student       • Security
+   • Transcript        │               │  requests     • Clinic/Cafeteria
+   • Letters/certs     └───┐           │               • IT / HR
+   • Evaluations           │           │               • Research/Career
+   • Fees                  │           │               • Quality
+   • Attendance ───────────┘           │
+   • Holds / Clearance                 │
+   • Student requests ─────────────────┘ (routed to owner offices)
+</code></pre>
+<hr>
+<h2>3. Technology Stack</h2>
+<h3>3.1 Frontend</h3>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Library</td>
+<td><strong>React 18</strong> (<code>react</code>, <code>react-dom</code>)</td>
+</tr>
+<tr>
+<td>Language</td>
+<td><strong>JavaScript (JSX)</strong> — no TypeScript</td>
+</tr>
+<tr>
+<td>Styling</td>
+<td><strong>Plain CSS</strong> (<code>src/styles.css</code>, ~990 lines) with CSS variables</td>
+</tr>
+<tr>
+<td>Build tool / dev server</td>
+<td><strong>Vite 6</strong> (<code>@vitejs/plugin-react</code>)</td>
+</tr>
+<tr>
+<td>State</td>
+<td>React hooks (<code>useState</code>, <code>useEffect</code>, <code>useCallback</code>, <code>useRef</code>)</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>Native <code>fetch</code> wrapped in <code>src/api.js</code></td>
+</tr>
+<tr>
+<td>Routing</td>
+<td><strong>No router library</strong> — a single <code>page</code> state string drives <code>renderPage()</code></td>
+</tr>
+<tr>
+<td>Icons</td>
+<td>Inline SVG paths in an <code>iconPaths</code> map</td>
+</tr>
+</tbody></table>
+<h3>3.2 Backend</h3>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Runtime</td>
+<td><strong>Node.js 20+</strong> (ES modules, top-level <code>await</code>)</td>
+</tr>
+<tr>
+<td>Framework</td>
+<td><strong>Express 4</strong></td>
+</tr>
+<tr>
+<td>Auth</td>
+<td><strong>jsonwebtoken</strong> (JWT, HS256)</td>
+</tr>
+<tr>
+<td>Passwords</td>
+<td><strong>bcryptjs</strong> (cost factor 12)</td>
+</tr>
+<tr>
+<td>Security headers</td>
+<td><strong>helmet</strong></td>
+</tr>
+<tr>
+<td>CORS</td>
+<td><strong>cors</strong> (origin = <code>CLIENT_ORIGIN</code>)</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td><strong>express-rate-limit</strong> (login route)</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><strong>dotenv</strong></td>
+</tr>
+</tbody></table>
+<h3>3.3 Database</h3>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Engine</td>
+<td><strong>MySQL 8.0+</strong></td>
+</tr>
+<tr>
+<td>Driver</td>
+<td><strong>mysql2/promise</strong> (connection pool, named placeholders, <code>decimalNumbers</code>)</td>
+</tr>
+<tr>
+<td>Schema management</td>
+<td>Idempotent <code>CREATE TABLE IF NOT EXISTS</code> + lightweight <code>ALTER</code> migrations at startup</td>
+</tr>
+<tr>
+<td>Seed data</td>
+<td>Created on first API start (demo accounts, courses, sections, enrollments, invoice, clearance, hold)</td>
+</tr>
+</tbody></table>
+<h3>3.4 Tooling &amp; scripts</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm run dev</code></td>
+<td>Runs the API (<code>node --watch</code>) and Vite dev server together via <code>concurrently</code>.</td>
+</tr>
+<tr>
+<td><code>npm run dev:server</code></td>
+<td>API only, with file watching.</td>
+</tr>
+<tr>
+<td><code>npm run dev:client</code></td>
+<td>Vite dev server only.</td>
+</tr>
+<tr>
+<td><code>npm run build</code></td>
+<td>Production front-end bundle into <code>dist/</code>.</td>
+</tr>
+<tr>
+<td><code>npm start</code></td>
+<td>API server only.</td>
+</tr>
+<tr>
+<td><code>npm run check</code></td>
+<td><code>node --check</code> syntax validation of the three main server files.</td>
+</tr>
+<tr>
+<td><code>npm test</code></td>
+<td>Runs the Node test runner (<code>node --test</code>) over <code>test/</code>.</td>
+</tr>
+</tbody></table>
+<h3>3.5 Dependency list (from <code>package.json</code>)</h3>
+<p><strong>Dependencies:</strong> <code>bcryptjs ^2.4.3</code>, <code>cors ^2.8.5</code>, <code>dotenv ^16.4.7</code>,
+<code>express ^4.21.2</code>, <code>express-rate-limit ^7.5.0</code>, <code>helmet ^8.0.0</code>,
+<code>jsonwebtoken ^9.0.2</code>, <code>mysql2 ^3.12.0</code>, <code>react ^18.3.1</code>, <code>react-dom ^18.3.1</code>.</p>
+<p><strong>Dev dependencies:</strong> <code>@vitejs/plugin-react ^4.3.4</code>, <code>concurrently ^9.1.2</code>,
+<code>vite ^6.0.7</code>.</p>
+<p><strong>Override:</strong> <code>shell-quote ^1.12.0</code> (transitive security pin).</p>
+<hr>
+<h2>4. System Architecture</h2>
+<h3>4.1 Architectural style</h3>
+<p>The application follows a <strong>three-tier, client–server architecture</strong>:</p>
+<ol>
+<li><strong>Presentation tier</strong> — a React single-page application served by Vite
+(dev) or the built <code>dist/</code> bundle (production).</li>
+<li><strong>Application tier</strong> — an Express REST API that owns all business rules,
+authentication, and authorisation.</li>
+<li><strong>Data tier</strong> — a MySQL database accessed through a pooled <code>mysql2</code>
+connection.</li>
+</ol>
+<p>The front end and API are <strong>separate processes</strong> during development. Vite
+proxies <code>/api/*</code> to the API on port <code>4000</code> (<code>vite.config.js</code>), so the browser
+only ever talks to one origin and there are no CORS issues in the browser
+(other than the API&#39;s own <code>cors</code> configuration).</p>
+<h3>4.2 Component diagram</h3>
+<pre><code>┌──────────────────────────────────────────────────────────────┐
+│                         Browser (SPA)                         │
+│                                                              │
+│  src/main.jsx ─► src/App.jsx                                  │
+│    ├─ Login / Toast / App shell (sidebar + topbar)           │
+│    ├─ getNavigation(role)  ← baseNavigation + role modules   │
+│    ├─ renderPage()  → page components (Dashboard, Courses,   │
+│    │                  Transcript, Documents, … )             │
+│    └─ WorkspacePage(moduleKey) → generic office queue        │
+│                                                              │
+│  src/api.js  ── fetch(&#39;/api/...&#39;, Bearer &lt;token&gt;)            │
+└───────────────┬──────────────────────────────────────────────┘
+                │  HTTP  (Vite proxies /api → :4000)
+┌───────────────▼──────────────────────────────────────────────┐
+│                    Express API  (server/index.js)            │
+│                                                              │
+│  helmet → cors → express.json                                │
+│  POST /api/auth/login   (rate-limited, issues JWT)           │
+│  app.use(&#39;/api&#39;, authenticate)   ← every later route          │
+│    ├─ allow(...roles)   per-route role gate                  │
+│    ├─ workspace routes  (queue read/create/update)           │
+│    ├─ academic, fees, clearance, ID, admissions, docs        │
+│    └─ writeAudit(...)   audit trail                          │
+│  error handler (status-coded JSON)                           │
+└───────────────┬──────────────────────────────────────────────┘
+                │  mysql2/promise pool
+┌───────────────▼──────────────────────────────────────────────┐
+│                    MySQL  (database: campus_portal)          │
+│  users, students, courses, sections, enrollments,            │
+│  attendance(+sessions,+scan_logs), invoices, payments,       │
+│  clearances, audit_logs, campus_workflows, guardian_links,   │
+│  degree_requirements, registration_holds, course_evaluations,│
+│  id_scan_logs, campus_id_cards, admission_applications,      │
+│  prerequisites, id_counters            (22 tables)           │
+└──────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>4.3 Request lifecycle</h3>
+<ol>
+<li>The user submits a form / clicks a navigation item.</li>
+<li>The front end calls <code>api(path, options)</code>.</li>
+<li><code>api()</code> attaches the JWT from <code>localStorage.campus_token</code> as
+<code>Authorization: Bearer &lt;token&gt;</code> and sends JSON.</li>
+<li>The API runs global middleware: <strong>helmet</strong> (headers), <strong>cors</strong>, <strong>json body
+parser</strong>.</li>
+<li>If the route is not public, <strong><code>authenticate</code></strong> verifies the JWT and sets
+<code>req.user = { id, role, name, email }</code>. A <code>401</code> triggers the front end to
+clear the session and dispatch a <code>campus:logout</code> event.</li>
+<li>The route handler runs (usually wrapped in <code>asyncRoute</code>), optionally guarded
+by <strong><code>allow(...roles)</code></strong>. Query values are parameterised (<code>?</code> placeholders),
+so SQL injection is not possible through inputs.</li>
+<li>Business logic may run in a transaction (<code>getConnection</code> → <code>beginTransaction</code>
+→ <code>commit</code>/<code>rollback</code>), and sensitive actions call <strong><code>writeAudit</code></strong>.</li>
+<li>The handler returns JSON; errors bubble to the central error handler which
+maps them to <code>400/401/403/404/409/500</code> with a human-readable <code>error</code> message.</li>
+</ol>
+<h3>4.4 Authentication &amp; session flow</h3>
+<ul>
+<li><strong>Login:</strong> <code>POST /api/auth/login</code> looks the user up by email, compares the
+password with bcrypt, signs an 8-hour JWT <code>{ id, role, name, email }</code>, writes a
+<code>login</code> audit row, and returns <code>{ token, user }</code>.</li>
+<li><strong>Session on the client:</strong> the token and a cached <code>user</code> object are stored in
+<code>localStorage</code> (<code>campus_token</code>, <code>campus_user</code>). On reload, the app re-verifies
+the session with <code>GET /api/auth/me</code>.</li>
+<li><strong>Onboarding gate:</strong> a user whose <code>onboarding_status !== &#39;complete&#39;</code> (and whose
+role is an onboarding role, i.e. every role except <code>admissions_officer</code>) sees
+only <strong>Admissions</strong> and <strong>My profile</strong>; the navigation and <code>renderPage()</code> both
+enforce this.</li>
+<li><strong>Logout:</strong> clears <code>localStorage</code> and resets to the login screen; a <code>401</code>
+anywhere logs the user out automatically via the <code>campus:logout</code> event.</li>
+<li><strong>Token types:</strong> the environment also mints short-lived <em>content</em> tokens for
+QR verification — <code>campus_id</code> (12 h), <code>transcript</code> (30 d), and <code>document</code>
+(30 d). These are verified by public <code>/verify</code> endpoints.</li>
+</ul>
+<h3>4.5 Frontend architecture (<code>src/App.jsx</code>, ~3,380 lines)</h3>
+<p>The whole client lives in a small number of files; the bulk is one <code>App.jsx</code>
+containing the shell plus every page component.</p>
+<ul>
+<li><strong><code>App()</code></strong> — the root. Holds <code>user</code>, <code>page</code>, <code>toast</code>, and <code>sidebarOpen</code>
+state. Restores the session, provides <code>notify()</code> toasts, and renders the
+shell (sidebar + topbar + <code>renderPage()</code> + footer).</li>
+<li><strong><code>baseNavigation</code></strong> (lines 10–97) — per-role arrays of <code>[label, pageKey]</code>
+for pages that are not backed by a work-queue module.</li>
+<li><strong><code>getNavigation(role, user)</code></strong> — merges <code>baseNavigation[role]</code> with one link
+per assigned module (<code>getRoleModules(role)</code>), deduplicates, and injects a
+<strong>Digital ID</strong> link for roles that don&#39;t already have one.</li>
+<li><strong><code>iconPaths</code></strong> — inline SVG for every page/module key; <code>Icon({ name })</code> looks
+it up with a fallback.</li>
+<li><strong><code>renderPage()</code></strong> (lines 3271–3302) — a role-aware switch that returns the
+right page component. Any page key that matches a module falls through to
+<strong><code>WorkspacePage</code></strong>, the generic office-queue UI.</li>
+<li><strong><code>WorkspacePage</code></strong> — fetches <code>GET /api/workspace/:moduleKey</code>, shows the
+module&#39;s items and categories, lets authorised users create items and change
+status/priority, uses <code>item.category_label</code> for readable labels, and surfaces
+the server&#39;s routing <code>message</code> in the toast.</li>
+<li><strong>Specialised pages</strong> include <code>TranscriptPage</code> and <code>DocumentPage</code> (printable
+documents with QR and an Official stamp), <code>StudentIdPage</code> (printable campus
+card), <code>AdmissionsOfficePage</code>, <code>AdmissionPage</code> (onboarding form + camera),
+<code>CoursePage</code>, <code>TimetablePage</code>, <code>GradesPage</code>, <code>DegreeAuditPage</code>,
+<code>EvaluationsPage</code>, <code>FeesPage</code>, <code>AttendancePage</code>, <code>AttendanceKioskPage</code>,
+<code>HoldsPage</code>, <code>ClearancePage</code>, <code>StudentsPage</code>, <code>InstructorPage</code>, <code>AtRiskPage</code>,
+<code>AuditLogsPage</code>, <code>GuardianPage</code>, and <code>ProfilePage</code>.</li>
+</ul>
+<h3>4.6 Backend structure (<code>server/index.js</code>, ~2,550 lines)</h3>
+<ul>
+<li><strong>Setup:</strong> helmet, cors, <code>express.json({ limit: &#39;8mb&#39; })</code>.</li>
+<li><strong>Helpers:</strong> <code>asyncRoute</code> (async error forwarding), <code>fail(status, message)</code>,
+<code>authenticate</code>, <code>allow(...roles)</code>, <code>getStudentId</code>, <code>weekdayName</code>,
+<code>mysqlDateTime</code>, <code>attendanceGraceEnd</code>, <code>finalizeAttendanceSession(s)</code>,
+<code>resolveScannedCard</code>, <code>photoUrl</code>, <code>decodePhoto</code>/<code>decodeDocument</code>, and the
+transcript/document builders.</li>
+<li><strong>Public routes:</strong> <code>GET /api/health</code>, <code>POST /api/auth/login</code>,
+<code>GET /api/student-id/verify</code>, <code>GET /api/transcript/verify</code>,
+<code>GET /api/document/verify</code>.</li>
+<li><strong>Protected routes:</strong> everything else, after <code>app.use(&#39;/api&#39;, authenticate)</code>.</li>
+<li><strong>Modules &amp; routing:</strong> imported from <code>shared/roles.js</code>
+(<code>moduleDefinitions</code>, <code>canReadModule</code>, <code>canCreateModule</code>, <code>canManageModule</code>,
+<code>requestCategoriesForModule</code>, <code>requestOwner</code>, <code>requestCategoryLabels</code>).</li>
+<li><strong>Error handler:</strong> maps thrown errors (and MySQL <code>ER_DUP_ENTRY</code>) to status-coded
+JSON.</li>
+</ul>
+<hr>
+<h2>5. Project Structure</h2>
+<h3>5.1 Directory tree</h3>
+<pre><code>USMS/
+├─ index.html              # Vite HTML entry (title, #root, loads src/main.jsx)
+├─ vite.config.js          # Vite + React plugin; proxies /api → :4000
+├─ package.json            # Scripts and dependencies
+├─ .env.example            # Template for environment configuration
+├─ README.md               # Quick-start and feature coverage
+├─ DOCUMENTATION.md        # This document
+├─ shared/
+│  ├─ roles.js             # Single source of truth: roles, modules, routing
+│  └─ academic.js          # Registration rules (prerequisites, credit ceiling)
+├─ server/
+│  ├─ index.js             # Express API (all routes + business logic)
+│  └─ db.js                # MySQL pool, schema, migrations, seed data
+├─ src/
+│  ├─ main.jsx             # React root render
+│  ├─ App.jsx              # App shell + all page components
+│  ├─ api.js               # fetch wrapper (JWT header, 401 handling)
+│  └─ styles.css           # All styling (theme tokens, layout, print rules)
+└─ test/
+   ├─ roles.test.js        # Node test-runner tests for roles/modules/routing
+   └─ academic.test.js     # Prerequisite and credit-ceiling rule tests
+</code></pre>
+<h3>5.2 File responsibilities</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>shared/roles.js</code></td>
+<td>Defines all <strong>23 roles</strong> (<code>roleDefinitions</code>), all <strong>26 work-queue modules</strong> (<code>moduleDefinitions</code>), permission helpers (<code>canReadModule</code>, <code>canCreateModule</code>, <code>canManageModule</code>, <code>getRoleModules</code>), and the student-request routing map (<code>requestRouting</code>, <code>requestOwner</code>, <code>requestCategoriesForModule</code>, <code>requestCategoryLabels</code>). Imported by <strong>both</strong> server and client, so role/module rules can never drift.</td>
+</tr>
+<tr>
+<td><code>shared/academic.js</code></td>
+<td>The database-free half of the registration rules: <code>MAX_SEMESTER_CREDITS</code>, <code>PASS_MARK</code>, <code>prerequisiteGaps()</code>, and <code>exceedsCreditLimit()</code>. Used by the register endpoint and covered by <code>test/academic.test.js</code>.</td>
+</tr>
+<tr>
+<td><code>server/db.js</code></td>
+<td>Creates the MySQL pool; declares the 22-table schema; runs idempotent migrations (<code>ALTER</code>/<code>ADD COLUMN</code> only if missing); exposes <code>nextCardSequence</code>, <code>setCardSequence</code>, <code>formatCardId</code>, <code>ensureCampusCard</code>, <code>writeAudit</code>; seeds demo accounts and sample data in <code>initializeDatabase()</code>.</td>
+</tr>
+<tr>
+<td><code>server/index.js</code></td>
+<td>The entire REST API: middleware, auth, authorisation, all 62 endpoints, attendance automation, transcript/document builders, and the error handler.</td>
+</tr>
+<tr>
+<td><code>src/api.js</code></td>
+<td>Tiny <code>fetch</code> wrapper that adds the <code>Authorization</code> header, parses JSON, and logs the user out on <code>401</code>.</td>
+</tr>
+<tr>
+<td><code>src/App.jsx</code></td>
+<td>The whole UI: navigation config, icon library, app shell, login, and every page component.</td>
+</tr>
+<tr>
+<td><code>src/styles.css</code></td>
+<td>Theme variables, responsive layout, sidebar/topbar, cards, tables, badges, the campus-ID card, and <code>@media print</code> rules for transcripts/letters.</td>
+</tr>
+<tr>
+<td><code>src/main.jsx</code></td>
+<td>Mounts <code>&lt;App/&gt;</code> into <code>#root</code> under <code>React.StrictMode</code>.</td>
+</tr>
+<tr>
+<td><code>test/roles.test.js</code></td>
+<td>Verifies role/module integrity: 23 unique accounts, every module has valid categories and explicit owner permissions, routing targets valid modules, and the registrar has its own student-request queue.</td>
+</tr>
+<tr>
+<td><code>test/academic.test.js</code></td>
+<td>Verifies the registration rules: prerequisites are met only by a completed 60+ attempt, and the credit ceiling blocks over-limit registration unless an overload is approved.</td>
+</tr>
+</tbody></table>
+<h3>5.3 Code statistics</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th align="right">Lines</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/App.jsx</code></td>
+<td align="right">~3,227</td>
+</tr>
+<tr>
+<td><code>server/index.js</code></td>
+<td align="right">~2,465</td>
+</tr>
+<tr>
+<td><code>src/styles.css</code></td>
+<td align="right">~908</td>
+</tr>
+<tr>
+<td><code>server/db.js</code></td>
+<td align="right">~563</td>
+</tr>
+<tr>
+<td><code>shared/roles.js</code></td>
+<td align="right">~518</td>
+</tr>
+<tr>
+<td><code>test/roles.test.js</code></td>
+<td align="right">~103</td>
+</tr>
+<tr>
+<td><code>shared/academic.js</code></td>
+<td align="right">~41</td>
+</tr>
+<tr>
+<td><code>test/academic.test.js</code></td>
+<td align="right">~32</td>
+</tr>
+<tr>
+<td><code>src/api.js</code></td>
+<td align="right">~25</td>
+</tr>
+<tr>
+<td><code>src/main.jsx</code></td>
+<td align="right">~9</td>
+</tr>
+<tr>
+<td><code>index.html</code></td>
+<td align="right">~14</td>
+</tr>
+<tr>
+<td><code>vite.config.js</code></td>
+<td align="right">~8</td>
+</tr>
+<tr>
+<td><code>package.json</code></td>
+<td align="right">~35</td>
+</tr>
+</tbody></table>
+<p><strong>System totals:</strong> 23 roles · 26 work-queue modules · 22 database tables ·
+62 API endpoints · ~8,000 lines of source (11 automated tests).</p>
+<hr>
+<h2>6. Database Design</h2>
+<h3>6.1 Overview</h3>
+<p>The database is MySQL, created and migrated lazily by <code>server/db.js</code> at API
+startup. The schema uses <code>CREATE TABLE IF NOT EXISTS</code>, so starting the API
+against an existing database is safe. A small set of <code>ALTER TABLE</code> statements
+adds columns that were introduced after the initial schema (e.g. attendance
+<code>source</code>, profile <code>photo_data</code>), and drops obsolete ones (the old <code>username</code>).
+All foreign keys declare explicit <code>ON DELETE</code> behaviour.</p>
+<h3>6.2 Entity list (22 tables)</h3>
+<p><code>users</code>, <code>students</code>, <code>courses</code>, <code>sections</code>, <code>enrollments</code>, <code>attendance</code>,
+<code>attendance_sessions</code>, <code>attendance_scan_logs</code>, <code>invoices</code>, <code>payments</code>,
+<code>clearances</code>, <code>audit_logs</code>, <code>campus_workflows</code>, <code>guardian_links</code>,
+<code>degree_requirements</code>, <code>registration_holds</code>, <code>course_evaluations</code>,
+<code>id_scan_logs</code>, <code>campus_id_cards</code>, <code>admission_applications</code>, <code>prerequisites</code>,
+<code>id_counters</code>.</p>
+<h3>6.3 Table reference</h3>
+<h4><code>users</code> — every account (all roles)</h4>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>INT UNSIGNED PK AI</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>VARCHAR(120)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>VARCHAR(190) UNIQUE</td>
+<td>Login identifier.</td>
+</tr>
+<tr>
+<td><code>password_hash</code></td>
+<td>VARCHAR(255)</td>
+<td>bcrypt hash.</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>VARCHAR(40)</td>
+<td>One of the 23 role keys.</td>
+</tr>
+<tr>
+<td><code>onboarding_status</code></td>
+<td>ENUM(&#39;complete&#39;,&#39;incomplete&#39;) default &#39;complete&#39;</td>
+<td>Added by migration.</td>
+</tr>
+<tr>
+<td><code>photo_data</code></td>
+<td>LONGBLOB NULL</td>
+<td>Added by migration; profile picture.</td>
+</tr>
+<tr>
+<td><code>photo_type</code></td>
+<td>VARCHAR(80) NULL</td>
+<td>MIME type of the picture.</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>TIMESTAMP</td>
+<td></td>
+</tr>
+</tbody></table>
+<h4><code>students</code> — student-specific record</h4>
+<p><code>id</code> PK; <code>user_id</code> FK → <code>users(id)</code> (UNIQUE, CASCADE); <code>student_number</code>
+VARCHAR(32) UNIQUE (e.g. <code>STU-2026-001</code>); <code>program</code> VARCHAR(120);
+<code>year_level</code> VARCHAR(20) default <code>&#39;1&#39;</code> (holds <code>1</code>–<code>4</code> <strong>or</strong> the label
+<code>Remedial</code>).</p>
+<h4><code>courses</code> — course catalogue</h4>
+<p><code>id</code> PK; <code>course_code</code> VARCHAR(24) UNIQUE (e.g. <code>IS202</code>); <code>title</code> VARCHAR(160);
+<code>credits</code> TINYINT UNSIGNED.</p>
+<h4><code>prerequisites</code> — which courses a course needs first</h4>
+<p><code>course_id</code> FK → <code>courses</code> (CASCADE) and <code>required_course_id</code> FK → <code>courses</code>
+(CASCADE), together the composite PRIMARY KEY. A row means &quot;to register for
+<code>course_id</code> you must already have passed <code>required_course_id</code> (completed with a
+score of 60 or more)&quot;. Enforced by <code>POST /api/courses/:sectionId/register</code> and
+surfaced as a <code>prerequisites</code> column by <code>GET /api/courses</code>.</p>
+<h4><code>sections</code> — a scheduled offering of a course</h4>
+<p><code>id</code> PK; <code>course_id</code> FK → <code>courses</code>; <code>section_code</code> VARCHAR(24); <code>semester</code>
+VARCHAR(40); <code>instructor_id</code> FK → <code>users</code> (SET NULL); <code>day_of_week</code> ENUM;
+<code>start_time</code>/<code>end_time</code> TIME; <code>room</code> VARCHAR(50); <code>capacity</code> SMALLINT default 40.
+Unique: <code>(course_id, section_code, semester)</code>.</p>
+<h4><code>enrollments</code> — a student in a section</h4>
+<p><code>id</code> PK; <code>student_id</code> FK → <code>students</code> (CASCADE); <code>section_id</code> FK → <code>sections</code>;
+<code>status</code> ENUM(&#39;enrolled&#39;,&#39;dropped&#39;,&#39;completed&#39;) default &#39;enrolled&#39;;
+<code>grade_score</code> DECIMAL(5,2) NULL; <code>registered_at</code>. Unique: <code>(student_id, section_id)</code>.</p>
+<h4><code>attendance</code> — one mark per student per class date</h4>
+<p><code>id</code> PK; <code>enrollment_id</code> FK → <code>enrollments</code> (CASCADE); <code>class_date</code> DATE;
+<code>status</code> ENUM(&#39;present&#39;,&#39;absent&#39;,&#39;late&#39;,&#39;excused&#39;); <code>source</code>
+ENUM(&#39;manual&#39;,&#39;scan&#39;,&#39;auto&#39;) default &#39;manual&#39;; <code>scanned_at</code> DATETIME NULL.
+Unique: <code>(enrollment_id, class_date)</code>.</p>
+<h4><code>attendance_sessions</code> — one live session per class meeting</h4>
+<p><code>id</code> PK; <code>section_id</code> FK → <code>sections</code> (CASCADE); <code>session_date</code> DATE;
+<code>started_at</code> DATETIME; <code>started_by</code> FK → <code>users</code>; <code>late_after_minutes</code> SMALLINT
+default 10; <code>auto_close_at</code> DATETIME; <code>closed_at</code> DATETIME NULL; <code>status</code>
+ENUM(&#39;open&#39;,&#39;closed&#39;) default &#39;open&#39;. Unique: <code>(section_id, session_date)</code>.</p>
+<h4><code>attendance_scan_logs</code> — every wall scan, even before a session opens</h4>
+<p><code>id</code> PK; <code>section_id</code> FK → <code>sections</code> (CASCADE); <code>student_id</code> FK → <code>students</code>
+(CASCADE); <code>enrollment_id</code> FK → <code>enrollments</code> (SET NULL); <code>session_id</code> FK →
+<code>attendance_sessions</code> (SET NULL); <code>scanned_at</code> DATETIME; <code>scanned_date</code> DATE;
+<code>scanned_by</code> FK → <code>users</code> (SET NULL); <code>source</code> ENUM(&#39;scan&#39;,&#39;manual&#39;); <code>ip</code>.
+Unique: <code>(section_id, student_id, scanned_date)</code>.</p>
+<h4><code>invoices</code> / <code>payments</code> — fees</h4>
+<p><code>invoices</code>: <code>id</code> PK; <code>student_id</code> FK → <code>students</code> (CASCADE); <code>description</code>;
+<code>amount</code> DECIMAL(10,2); <code>balance</code> DECIMAL(10,2); <code>due_date</code> DATE; <code>created_at</code>.
+<code>payments</code>: <code>id</code> PK; <code>invoice_id</code> FK → <code>invoices</code>; <code>amount</code> DECIMAL(10,2);
+<code>reference_code</code> VARCHAR(40) UNIQUE; <code>paid_at</code>.</p>
+<h4><code>clearances</code> — office clearance rows</h4>
+<p><code>id</code> PK; <code>student_id</code> FK → <code>students</code> (CASCADE); <code>office</code>
+ENUM(&#39;library&#39;,&#39;finance&#39;,&#39;dormitory&#39;,&#39;laboratory&#39;,&#39;department&#39;); <code>status</code>
+ENUM(&#39;pending&#39;,&#39;cleared&#39;,&#39;hold&#39;) default &#39;pending&#39;; <code>note</code> VARCHAR(255);
+<code>updated_at</code>. Unique: <code>(student_id, office)</code>.</p>
+<h4><code>audit_logs</code> — sensitive-action trail</h4>
+<p><code>id</code> BIGINT PK; <code>actor_id</code> FK → <code>users</code> (SET NULL); <code>action</code> VARCHAR(80);
+<code>entity</code> VARCHAR(80); <code>entity_id</code> VARCHAR(80); <code>details</code> JSON; <code>created_at</code>.</p>
+<h4><code>campus_workflows</code> — the shared office/request queues</h4>
+<p><code>id</code> BIGINT PK; <code>module_key</code> VARCHAR(64); <code>category</code> VARCHAR(64); <code>title</code>
+VARCHAR(160); <code>details</code> VARCHAR(1200); <code>status</code>
+ENUM(&#39;open&#39;,&#39;in_review&#39;,&#39;approved&#39;,&#39;rejected&#39;,&#39;completed&#39;,&#39;on_hold&#39;) default
+&#39;open&#39;; <code>priority</code> ENUM(&#39;low&#39;,&#39;normal&#39;,&#39;high&#39;,&#39;urgent&#39;) default &#39;normal&#39;;
+<code>created_by</code>/<code>updated_by</code> FK → <code>users</code> (SET NULL); <code>student_id</code> FK → <code>students</code>
+(SET NULL); <code>created_at</code>/<code>updated_at</code>. Indexes on <code>(module_key, created_at)</code> and
+<code>(module_key, student_id)</code>.</p>
+<blockquote>
+<p><strong>Key design note:</strong> student requests are stored with
+<code>module_key = &#39;student-requests&#39;</code>. The <strong>owning office is derived at read time</strong>
+from <code>category</code> via <code>requestRouting</code>, so no schema change is needed to route a
+request — the same row simply becomes visible to the owning office&#39;s queue.</p>
+</blockquote>
+<h4><code>guardian_links</code>, <code>degree_requirements</code>, <code>registration_holds</code>, <code>course_evaluations</code>, <code>prerequisites</code></h4>
+<ul>
+<li><code>guardian_links</code>: links a <code>parent_guardian</code> user to a <code>student_id</code> with a
+<code>relationship</code>; unique per pair.</li>
+<li><code>degree_requirements</code>: <code>program</code> + <code>course_id</code> in a <code>requirement_group</code>
+(e.g. <code>Core</code>); unique per pair. Drives the degree audit.</li>
+<li><code>registration_holds</code>: <code>hold_type</code> ENUM(&#39;financial&#39;,&#39;library&#39;,&#39;disciplinary&#39;,
+&#39;academic&#39;,&#39;housing&#39;); <code>reason</code>; <code>active</code> TINYINT default 1; <code>placed_by</code>;
+<code>cleared_at</code>. Active holds block course registration.</li>
+<li><code>course_evaluations</code>: one per <code>enrollment_id</code> (UNIQUE); <code>rating</code> 1–5;
+<code>comment</code>; <code>submitted_at</code>.</li>
+<li><code>prerequisites</code>: <code>course_id</code> + <code>required_course_id</code> composite PK, both FKs to
+<code>courses</code>. A row means the required course must be passed (completed, 60+)
+before registering. Enforced at registration.</li>
+</ul>
+<h4><code>id_scan_logs</code>, <code>campus_id_cards</code>, <code>admission_applications</code>, <code>id_counters</code></h4>
+<ul>
+<li><code>id_scan_logs</code>: a QR-ID verification log, <code>location</code> ENUM(&#39;campus-entry&#39;,
+&#39;library&#39;,&#39;cafeteria&#39;,&#39;exam&#39;,&#39;other&#39;).</li>
+<li><code>campus_id_cards</code>: <code>user_id</code> PK; <code>card_id</code> (e.g. <code>MTU-STU-0001</code> / <code>MTU-STF-0007</code>);
+<code>status</code> ENUM(&#39;active&#39;,&#39;lost&#39;,&#39;reissued&#39;); <code>printed_at</code>; <code>lost_reported_at</code>;
+<code>reissued_at</code>; <code>approved_by</code>.</li>
+<li><code>admission_applications</code>: <code>user_id</code> PK; identity fields; <code>grade12_score</code>;
+<code>document_name/type/size/data</code> (LONGBLOB); <code>photo_data/type</code>; <code>status</code>
+ENUM(&#39;draft&#39;,&#39;submitted&#39;,&#39;approved&#39;,&#39;rejected&#39;); <code>student_number</code>;
+<code>review_note</code>; <code>reviewed_by</code>; timestamps.</li>
+<li><code>id_counters</code>: <code>prefix</code> PK (<code>STU</code>/<code>STF</code>) + <code>next_value</code> — an atomic card-number
+sequence.</li>
+</ul>
+<h3>6.4 Entity relationships</h3>
+<pre><code>users 1──────1 students 1──────* enrollments *──────1 sections *──────1 courses
+  │                │                                     │
+  │                │                                     └── * degree_requirements ──1 courses
+  │                │                                     └── * prerequisites ──1 courses (required)
+  │                ├──────* attendance *──1 enrollments
+  │                ├──────* attendance_scan_logs
+  │                ├──────* invoices ──* payments
+  │                ├──────* clearances
+  │                ├──────* registration_holds
+  │                ├──────* campus_workflows (student_id, nullable)
+  │                └──────* guardian_links *──────1 users (guardian)
+  ├──────1 campus_id_cards
+  ├──────1 admission_applications (user_id)
+  └──────* audit_logs (actor_id)
+sections 1──────* attendance_sessions 1──────* attendance_scan_logs
+enrollments 1──────1 course_evaluations
+users 1──────* id_scan_logs (scanned_by)
+</code></pre>
+<h3>6.5 Seeding and migrations</h3>
+<p>On API startup, <code>initializeDatabase()</code>:</p>
+<ol>
+<li>Runs every <code>CREATE TABLE IF NOT EXISTS</code>.</li>
+<li>Runs guarded <code>ALTER</code> migrations (add <code>onboarding_status</code>, <code>photo_data</code>,
+<code>attendance.source</code>, etc.; drop <code>username</code>).</li>
+<li>Creates <strong>one demo account per role</strong> (if a role has no user yet), all with
+the <code>DEMO_PASSWORD</code> (<code>Campus123!</code> by default).</li>
+<li>Creates the demo student record (<code>STU-2026-001</code>, BSc Information Systems,
+year 2) if missing, plus the guardian link for the Parent/Guardian account.</li>
+<li>Keeps the seeded demo accounts usable: every role is set to
+<code>onboarding_status = &#39;complete&#39;</code> <strong>unless</strong> that user has an application that
+is not yet approved (a draft, a submitted application, or a rejected one).
+Accounts created through the admission form therefore stay locked to the
+Admissions page until the Admissions Office approves them, while the demo
+office accounts can sign in and work immediately.</li>
+<li>Ensures one campus ID card per role and self-heals the <code>STU</code>/<code>STF</code>
+counters so a card number can never be duplicated.</li>
+<li>Seeds 6 courses, 6 sections, 2 enrollments, an invoice, 5 clearance rows
+(library <code>cleared</code>, rest <code>pending</code>), degree requirements, and a financial
+hold for the demo student.</li>
+<li>Seeds <strong>prerequisites</strong> and two extra demonstration offerings: <code>CS201 Data Structures</code> (requires <code>CS101</code>) and <code>IS301 Advanced Database Systems</code>
+(requires <code>IS202</code>), both with a Fall 2026 section.</li>
+<li>Writes a <code>seed_demo_accounts</code> audit row.</li>
+</ol>
+<h3>6.6 Card-ID sequencing</h3>
+<p><code>id_counters</code> stores the <strong>last number handed out</strong> per prefix.
+<code>nextCardSequence(prefix)</code> runs inside a transaction, atomically increments the
+counter, and returns it, so numbers are gap-free. <code>ensureCampusCard(userId, prefix)</code> uses a MySQL <strong>named lock</strong> (<code>GET_LOCK</code>) keyed on the user, so two
+simultaneous requests (e.g. React StrictMode double-mount, or two browser tabs)
+cannot both reserve a number. This is why card numbers never skip or collide.</p>
+<hr>
+<h2>7. Roles &amp; Access Control</h2>
+<p>Access control has three layers, and they all derive from one file
+(<code>shared/roles.js</code>):</p>
+<ol>
+<li><strong>Page visibility</strong> (client) — <code>getNavigation()</code> shows only the role&#39;s base
+pages plus its assigned modules.</li>
+<li><strong>Queue visibility</strong> (server) — <code>canReadModule(role, module)</code> guards
+<code>GET /api/workspace/:moduleKey</code>.</li>
+<li><strong>Route authorisation</strong> (server) — every endpoint is wrapped in
+<code>allow(...roles)</code> and/or checked against module permissions. The front end is
+never trusted.</li>
+</ol>
+<h3>7.1 The 23 roles</h3>
+<table>
+<thead>
+<tr>
+<th>Role key</th>
+<th>Label</th>
+<th>Fixed demo email</th>
+<th>Assigned modules</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>student</code></td>
+<td>Student</td>
+<td><code>student@campus.test</code></td>
+<td><code>student-requests</code>, <code>medical-leave</code></td>
+</tr>
+<tr>
+<td><code>instructor</code></td>
+<td>Faculty / Instructor</td>
+<td><code>instructor@campus.test</code></td>
+<td><code>teaching-services</code></td>
+</tr>
+<tr>
+<td><code>department_head</code></td>
+<td>Department Head</td>
+<td><code>head@campus.test</code></td>
+<td><code>department-planning</code></td>
+</tr>
+<tr>
+<td><code>dean</code></td>
+<td>School / College Head (Dean)</td>
+<td><code>dean@campus.test</code></td>
+<td><code>school-approvals</code></td>
+</tr>
+<tr>
+<td><code>registrar</code></td>
+<td>Registrar</td>
+<td><code>registrar@campus.test</code></td>
+<td><code>registrar-services</code>, <code>audit-review</code>, <code>student-requests</code></td>
+</tr>
+<tr>
+<td><code>admissions_officer</code></td>
+<td>Admissions Officer</td>
+<td><code>admissions@campus.test</code></td>
+<td><code>admissions</code></td>
+</tr>
+<tr>
+<td><code>academic_advisor</code></td>
+<td>Academic Advisor / Counselor</td>
+<td><code>advisor@campus.test</code></td>
+<td><code>advising</code>, <code>student-requests</code></td>
+</tr>
+<tr>
+<td><code>finance</code></td>
+<td>Finance Office / Bursar</td>
+<td><code>finance@campus.test</code></td>
+<td><code>finance-operations</code></td>
+</tr>
+<tr>
+<td><code>examination_office</code></td>
+<td>Examination Office</td>
+<td><code>exams@campus.test</code></td>
+<td><code>examinations</code></td>
+</tr>
+<tr>
+<td><code>library</code></td>
+<td>Library</td>
+<td><code>library@campus.test</code></td>
+<td><code>library-services</code></td>
+</tr>
+<tr>
+<td><code>dormitory</code></td>
+<td>Dormitory / Housing Office</td>
+<td><code>housing@campus.test</code></td>
+<td><code>housing</code></td>
+</tr>
+<tr>
+<td><code>student_affairs</code></td>
+<td>Student Affairs / Discipline</td>
+<td><code>affairs@campus.test</code></td>
+<td><code>student-affairs</code></td>
+</tr>
+<tr>
+<td><code>campus_security</code></td>
+<td>Campus Security</td>
+<td><code>security@campus.test</code></td>
+<td><code>campus-security</code></td>
+</tr>
+<tr>
+<td><code>health_clinic</code></td>
+<td>Health Clinic</td>
+<td><code>clinic@campus.test</code></td>
+<td><code>medical-leave</code>, <code>clinic-operations</code></td>
+</tr>
+<tr>
+<td><code>cafeteria_services</code></td>
+<td>Cafeteria / Services</td>
+<td><code>cafeteria@campus.test</code></td>
+<td><code>cafeteria</code></td>
+</tr>
+<tr>
+<td><code>laboratory_property</code></td>
+<td>Laboratory / Property Office</td>
+<td><code>laboratory@campus.test</code></td>
+<td><code>laboratory-property</code></td>
+</tr>
+<tr>
+<td><code>it_administrator</code></td>
+<td>IT Administrator</td>
+<td><code>it@campus.test</code></td>
+<td><code>it-services</code>, <code>audit-review</code></td>
+</tr>
+<tr>
+<td><code>hr_office</code></td>
+<td>HR Office</td>
+<td><code>hr@campus.test</code></td>
+<td><code>human-resources</code></td>
+</tr>
+<tr>
+<td><code>research_postgraduate</code></td>
+<td>Research / Postgraduate Office</td>
+<td><code>research@campus.test</code></td>
+<td><code>research</code></td>
+</tr>
+<tr>
+<td><code>career_alumni</code></td>
+<td>Career Services / Alumni Office</td>
+<td><code>careers@campus.test</code></td>
+<td><code>career-alumni</code></td>
+</tr>
+<tr>
+<td><code>quality_assurance</code></td>
+<td>Quality Assurance Office</td>
+<td><code>quality@campus.test</code></td>
+<td><code>quality-assurance</code></td>
+</tr>
+<tr>
+<td><code>university_executive</code></td>
+<td>University President / VP Academic</td>
+<td><code>executive@campus.test</code></td>
+<td><code>executive-governance</code>, <code>audit-review</code></td>
+</tr>
+<tr>
+<td><code>parent_guardian</code></td>
+<td>Parent / Guardian</td>
+<td><code>guardian@campus.test</code></td>
+<td><code>guardian-summary</code></td>
+</tr>
+</tbody></table>
+<h3>7.2 The 26 work-queue modules</h3>
+<p><code>moduleDefinitions</code> each declare a <code>label</code>, a <code>description</code>, a list of
+<strong>categories</strong> (the request/work-item types), <code>managerRoles</code> (the offices that
+own it), <code>readerRoles</code>, <code>creatorRoles</code>, and flags (<code>restricted</code>,
+<code>studentScoped</code>, <code>noDetails</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Module key</th>
+<th>Label</th>
+<th>Manager role(s)</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>student-requests</code></td>
+<td>Student requests</td>
+<td>registrar, academic_advisor</td>
+<td>studentScoped, restricted</td>
+</tr>
+<tr>
+<td><code>medical-leave</code></td>
+<td>Medical leave workflow</td>
+<td>health_clinic</td>
+<td>studentScoped, restricted, noDetails</td>
+</tr>
+<tr>
+<td><code>teaching-services</code></td>
+<td>Teaching services</td>
+<td>instructor</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>department-planning</code></td>
+<td>Department planning</td>
+<td>department_head</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>school-approvals</code></td>
+<td>School approvals</td>
+<td>dean</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>registrar-services</code></td>
+<td>Registrar services</td>
+<td>registrar</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>campus-holds</code></td>
+<td>Registration &amp; document holds</td>
+<td>registrar, finance, library, student_affairs</td>
+<td>restricted, studentScoped</td>
+</tr>
+<tr>
+<td><code>audit-review</code></td>
+<td>Audit &amp; compliance log</td>
+<td>registrar, it_administrator, university_executive</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>admissions</code></td>
+<td>Admissions operations</td>
+<td>admissions_officer</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>advising</code></td>
+<td>Advising &amp; counseling</td>
+<td>academic_advisor</td>
+<td>restricted, studentScoped</td>
+</tr>
+<tr>
+<td><code>finance-operations</code></td>
+<td>Finance operations</td>
+<td>finance</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>examinations</code></td>
+<td>Examination operations</td>
+<td>examination_office</td>
+<td>restricted, studentScoped</td>
+</tr>
+<tr>
+<td><code>library-services</code></td>
+<td>Library services</td>
+<td>library</td>
+<td>restricted, studentScoped</td>
+</tr>
+<tr>
+<td><code>housing</code></td>
+<td>Housing operations</td>
+<td>dormitory</td>
+<td>studentScoped, restricted</td>
+</tr>
+<tr>
+<td><code>student-affairs</code></td>
+<td>Student affairs</td>
+<td>student_affairs</td>
+<td>restricted, studentScoped</td>
+</tr>
+<tr>
+<td><code>campus-security</code></td>
+<td>Campus security</td>
+<td>campus_security</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>clinic-operations</code></td>
+<td>Clinic operations</td>
+<td>health_clinic</td>
+<td>restricted, noDetails</td>
+</tr>
+<tr>
+<td><code>cafeteria</code></td>
+<td>Cafeteria services</td>
+<td>cafeteria_services</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>laboratory-property</code></td>
+<td>Laboratory &amp; property</td>
+<td>laboratory_property</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>it-services</code></td>
+<td>IT services</td>
+<td>it_administrator</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>human-resources</code></td>
+<td>Human resources</td>
+<td>hr_office</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>research</code></td>
+<td>Research &amp; postgraduate</td>
+<td>research_postgraduate</td>
+<td>restricted, studentScoped</td>
+</tr>
+<tr>
+<td><code>career-alumni</code></td>
+<td>Career &amp; alumni services</td>
+<td>career_alumni</td>
+<td>studentScoped, restricted</td>
+</tr>
+<tr>
+<td><code>quality-assurance</code></td>
+<td>Quality assurance</td>
+<td>quality_assurance</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>executive-governance</code></td>
+<td>Executive governance</td>
+<td>university_executive</td>
+<td>restricted</td>
+</tr>
+<tr>
+<td><code>guardian-summary</code></td>
+<td>Linked student summary</td>
+<td><em>(none — read-only)</em></td>
+<td>restricted</td>
+</tr>
+</tbody></table>
+<p><strong>Flags explained</strong></p>
+<ul>
+<li><code>restricted</code> — the module is <strong>not</strong> automatically readable by the Dean /
+University Executive (leaders are added to <code>readerRoles</code> only for
+non-restricted modules).</li>
+<li><code>studentScoped</code> — items can be linked to a <code>student_id</code>; a student sees only
+their own rows.</li>
+<li><code>noDetails</code> — the module stores status only (no free-text details), used for
+medical/privacy-sensitive queues.</li>
+</ul>
+<h3>7.3 How a work-queue module works (mechanics)</h3>
+<p>A module is <strong>not</strong> hand-written code — it is a <em>configuration object</em> produced
+by the <code>office()</code> factory in <code>shared/roles.js</code>. All 26 modules share the same
+shape and the same runtime behaviour; only their labels, categories, and role
+lists differ.</p>
+<p><strong>Definition anatomy:</strong></p>
+<pre><code class="language-js">office(key, label, description, categories[], managerRoles, options)
+  → {
+      key,                 // &#39;housing&#39;, &#39;student-requests&#39;, …
+      label,               // display name
+      description,         // what the queue is for
+      categories[],        // the request/work-item types inside the queue
+      managerRoles[],      // offices that own and update the queue
+      readerRoles[],       // managerRoles ∪ explicit readers ∪ (dean, executive) unless restricted
+      creatorRoles[],      // who may create items (defaults to managerRoles)
+      studentScoped?,      // items can be tied to a student_id
+      restricted?,         // exclude the Dean/Executive as default readers
+      noDetails?           // status-only queue (no free-text details)
+    }
+</code></pre>
+<p><strong>Storage — one table for all queues.</strong> Every module&#39;s items are rows in the
+single <code>campus_workflows</code> table, grouped by <code>module_key</code> (and typed by
+<code>category</code>). There is no per-module table, so adding a module never changes the
+schema.</p>
+<pre><code>campus_workflows
+  id | module_key | category | title | details | status | priority
+     | created_by | updated_by | student_id | created_at | updated_at
+</code></pre>
+<p><strong>The same three endpoints drive every module:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Verb</th>
+<th>Route</th>
+<th>Guard</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/workspace/:moduleKey</code></td>
+<td><code>canReadModule</code></td>
+<td>List the queue (+ routed student requests), with <code>category_label</code> and <code>routed</code>.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/workspace/:moduleKey</code></td>
+<td><code>canCreateModule</code></td>
+<td>Create an item; validates the category against the module.</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/workspace/:moduleKey/:id</code></td>
+<td><code>canManageModule</code> + row ownership</td>
+<td>Update <code>status</code> and/or <code>priority</code>.</td>
+</tr>
+</tbody></table>
+<p><strong>Lifecycle:</strong> every item moves through
+<code>open → in_review → approved / rejected / completed / on_hold</code>, with a priority
+of <code>low / normal / high / urgent</code>. Queues order by priority, then newest first.</p>
+<p><strong>Client rendering.</strong> <code>getRoleModules(role)</code> turns a role&#39;s module keys into
+navigation links; selecting one renders the generic <code>WorkspacePage</code>, which reads
+the endpoint above, shows the module&#39;s categories, and lets authorised users
+create items and change status/priority.</p>
+<p><strong>Special (&quot;virtual&quot;) modules</strong> deviate from the generic path:</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>guardian-summary</code></td>
+<td>Rendered by <code>GuardianPage</code>, <strong>not</strong> <code>WorkspacePage</code>. The workspace GET/POST routes explicitly reject it; its data comes from <code>/api/guardian/student</code>.</td>
+</tr>
+<tr>
+<td><code>audit-review</code></td>
+<td>A queue whose real data lives in <code>audit_logs</code> (populated by <code>writeAudit</code> from every module), surfaced to Registrar / IT / Executive.</td>
+</tr>
+<tr>
+<td><code>campus-holds</code></td>
+<td>Defined and API-accessible to its managers, but <strong>not assigned to any role&#39;s navigation</strong>. The user-facing holds screen uses the separate <code>registration_holds</code> table via <code>/api/holds</code>.</td>
+</tr>
+</tbody></table>
+<h3>7.4 How the modules relate to each other</h3>
+<p>The 26 modules form one connected graph through <strong>three kinds of relationship</strong>.</p>
+<p><strong>(a) Structural relationships (definition-level)</strong></p>
+<ul>
+<li><strong>Module ↔ Role — many-to-many.</strong> A role lists module keys
+(<code>roleDefinitions[role].modules</code>); a module lists roles
+(<code>managerRoles</code> / <code>readerRoles</code> / <code>creatorRoles</code>). This is the primary edge
+type and the reason both <code>Roles</code> and <code>modules</code> appear on each side.</li>
+<li><strong>Module ↔ Category — one-to-many.</strong> Each module owns a set of categories
+(the request/work-item types). <code>requestCategoryLabels</code> maps any category back
+to a readable label.</li>
+<li><strong>Module ↔ Data — one-to-many.</strong> <code>campus_workflows.module_key</code> groups rows
+into a queue; a module is essentially a <em>view over a filtered slice</em> of that
+table.</li>
+</ul>
+<p><strong>(b) Routing relationships (the hub-and-spoke graph)</strong></p>
+<p><code>student-requests</code> is the <strong>hub</strong>. A student submits once there, and
+<code>requestRouting</code> forwards the item to the owning office&#39;s queue. The owning
+office sees the row (<code>routed: true</code>) and is the only one allowed to update it.</p>
+<pre><code>                         ┌─────────────────────┐
+    student ──submit──▶  │   student-requests  │◀── managed by Registrar + Advisor
+                         └──────────┬──────────┘
+          ┌───────────────┬─────────┼──────────┬───────────────┐
+          ▼               ▼         ▼          ▼               ▼
+   school-approvals    housing  student-     career-        research
+      (Dean)          (Dorm)    affairs      alumni        (R &amp; P)
+    grade-appeal    housing,   club-event   internship     thesis
+                    roommate
+   ── every other category stays in student-requests ──
+</code></pre>
+<p><strong>(c) Domain relationships (thematic pipelines)</strong></p>
+<p>Beyond routing, modules cluster into functional pipelines where work flows
+between offices:</p>
+<table>
+<thead>
+<tr>
+<th>Pipeline</th>
+<th>Modules (in order)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Student lifecycle</td>
+<td><code>admissions</code> → <code>registrar-services</code> → <code>examinations</code> → <code>career-alumni</code></td>
+</tr>
+<tr>
+<td>Academic delivery</td>
+<td><code>teaching-services</code> → <code>department-planning</code> → <code>school-approvals</code></td>
+</tr>
+<tr>
+<td>Governance &amp; assurance</td>
+<td><code>school-approvals</code> / <code>executive-governance</code> → <code>quality-assurance</code> → <code>audit-review</code></td>
+</tr>
+<tr>
+<td>Facilities &amp; services</td>
+<td><code>housing</code>, <code>cafeteria</code>, <code>laboratory-property</code>, <code>library-services</code>, <code>campus-security</code></td>
+</tr>
+<tr>
+<td>Student life &amp; welfare</td>
+<td><code>student-affairs</code>, <code>medical-leave</code> / <code>clinic-operations</code></td>
+</tr>
+<tr>
+<td>Research</td>
+<td><code>research</code> ↔ <code>teaching-services</code> (thesis advising) ↔ <code>library-services</code> (thesis repository) ↔ <code>school-approvals</code> (grants)</td>
+</tr>
+<tr>
+<td>Finance</td>
+<td><code>finance-operations</code> ↔ the <code>clearances</code> table ↔ the three clearance offices</td>
+</tr>
+</tbody></table>
+<p><strong>(d) Overlapping categories = explicit hand-off signals</strong></p>
+<p>Some category keys appear in more than one module; these pairs are where one
+office hands work to another:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Appears in</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>curriculum</code></td>
+<td>department-planning, school-approvals</td>
+<td>Department proposes → Dean approves.</td>
+</tr>
+<tr>
+<td><code>grade-change</code></td>
+<td>school-approvals, audit-review</td>
+<td>Approved change is later audited.</td>
+</tr>
+<tr>
+<td><code>graduation</code></td>
+<td>student-requests, school-approvals, registrar-services</td>
+<td>Student applies → Dean lists candidates → Registrar checklists.</td>
+</tr>
+<tr>
+<td><code>accreditation</code></td>
+<td>school-approvals, quality-assurance</td>
+<td>School evidence feeds QA.</td>
+</tr>
+<tr>
+<td><code>recruitment</code> / <code>staffing</code></td>
+<td>department-planning, school-approvals, human-resources</td>
+<td>Request → approve → HR acts.</td>
+</tr>
+<tr>
+<td><code>leave</code></td>
+<td>teaching-services, human-resources</td>
+<td>Instructor leave routed to HR.</td>
+</tr>
+<tr>
+<td><code>clearance</code></td>
+<td>finance-operations, library-services, laboratory-property</td>
+<td>Each office clears its own <code>clearances</code> row.</td>
+</tr>
+<tr>
+<td><code>club-event</code></td>
+<td>student-requests, student-affairs</td>
+<td>Routed from the hub.</td>
+</tr>
+<tr>
+<td><code>roommate</code></td>
+<td>student-requests, housing</td>
+<td>Routed from the hub.</td>
+</tr>
+<tr>
+<td><code>thesis</code></td>
+<td>student-requests, research, teaching-services</td>
+<td>Routed + advised + registered.</td>
+</tr>
+<tr>
+<td><code>internship</code></td>
+<td>student-requests, career-alumni</td>
+<td>Routed from the hub.</td>
+</tr>
+</tbody></table>
+<p><strong>(e) Shared ownership &amp; leadership visibility</strong></p>
+<ul>
+<li><strong>Shared modules</strong> (more than one role involved): <code>student-requests</code>
+(student creates; Registrar + Advisor manage), <code>medical-leave</code>
+(student ↔ clinic), <code>campus-holds</code> (Registrar/Finance/Library/Affairs),
+<code>audit-review</code> (Registrar/IT/Executive), and <code>guardian-summary</code> (guardian
+read-only).</li>
+<li><strong>Leadership edge:</strong> the Dean and University Executive are auto-added to
+<code>readerRoles</code> of every <strong>non-restricted</strong> module. This gives them a read-only
+view across the institution without becoming owners — and it is deliberately
+<strong>cut</strong> for <code>restricted</code> modules (medical, advising, disciplinary, ID, etc.).</li>
+</ul>
+<p><strong>(f) The clearance chain and the audit spine</strong></p>
+<ul>
+<li><strong>Clearance chain:</strong> <code>student-requests</code> (<code>clearance-apply</code>) upserts five
+<code>clearances</code> rows → the Library, Finance, Dormitory, Laboratory and Department
+offices each update their own row via <code>PUT /api/clearance/:id</code>. This links the
+student hub to five office modules plus the <code>clearances</code> table.</li>
+<li><strong>Audit spine:</strong> every module&#39;s create/update (and dozens of other actions)
+calls <code>writeAudit</code>, writing to a single <code>audit_logs</code> table. The <code>audit-review</code>
+module and the Audit-log page read that spine, so all modules are implicitly
+connected to the audit trail.</li>
+</ul>
+<h3>7.5 Permission helpers</h3>
+<pre><code class="language-js">canReadModule(role, module)    // role ∈ module.readerRoles
+canCreateModule(role, module)  // role ∈ module.creatorRoles
+canManageModule(role, module)  // role ∈ module.managerRoles
+getRoleModules(role)           // roleDefinitions[role].modules → module objects
+</code></pre>
+<p><code>office()</code> builds each module&#39;s <code>readerRoles</code> as
+<code>managerRoles ∪ explicit readers ∪ (leaders unless restricted)</code>, where
+<code>leaders = [&#39;dean&#39;, &#39;university_executive&#39;]</code>. <strong>Only <code>registrar-services</code> and
+<code>laboratory-property</code> are non-restricted</strong>, so the leadership edge adds the Dean
+and University Executive to just those two modules; every other module is
+<code>restricted</code> and limits readers to its managers plus any explicit readers (for
+example the student on <code>student-requests</code> and <code>medical-leave</code>).</p>
+<h3>7.6 Student-request routing</h3>
+<p>Every student request is submitted <strong>once</strong> through the central
+<code>student-requests</code> queue. <code>requestRouting</code> then forwards specific categories to
+the office that owns the work:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Routed to (owner)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>grade-appeal</code></td>
+<td><code>school-approvals</code> — Dean</td>
+</tr>
+<tr>
+<td><code>housing</code></td>
+<td><code>housing</code> — Dormitory</td>
+</tr>
+<tr>
+<td><code>roommate</code></td>
+<td><code>housing</code> — Dormitory</td>
+</tr>
+<tr>
+<td><code>club-event</code></td>
+<td><code>student-affairs</code> — Student Affairs</td>
+</tr>
+<tr>
+<td><code>internship</code></td>
+<td><code>career-alumni</code> — Career &amp; Alumni</td>
+</tr>
+<tr>
+<td><code>thesis</code></td>
+<td><code>research</code> — Research &amp; Postgraduate</td>
+</tr>
+<tr>
+<td><em>(all others)</em></td>
+<td><code>student-requests</code> — Registrar &amp; Academic Advisor</td>
+</tr>
+</tbody></table>
+<p>The &quot;all others&quot; default covers <code>transcript</code>, <code>enrollment-letter</code>,
+<code>certificate</code>, <code>overload</code>, <code>withdrawal</code>, <code>substitution</code>, <code>volunteer-hours</code>,
+<code>graduation</code>, and <code>clearance-apply</code>.</p>
+<p>Helpers: <code>requestOwner(category)</code> returns the owning module key;
+<code>requestCategoriesForModule(key)</code> returns all categories routed to a module;
+<code>requestCategoryLabels</code> maps category → human label so a routed item still shows
+a readable name inside another office&#39;s queue.</p>
+<h3>7.7 How routing is enforced (server)</h3>
+<ul>
+<li><strong>Read</strong> — <code>GET /api/workspace/:moduleKey</code> adds routed student requests to an
+office&#39;s query when <code>requestCategoriesForModule(moduleKey)</code> is non-empty, and
+marks each item <code>routed: item.module_key !== module.key</code>.</li>
+<li><strong>Create</strong> — <code>POST /api/workspace/:moduleKey</code> computes <code>ownerKey</code> from the
+category and returns a <code>message</code> naming the destination office.</li>
+<li><strong>Update</strong> — <code>PATCH /api/workspace/:moduleKey/:id</code> allows an office to update
+a row it owns <strong>or</strong> a student request whose
+<code>requestOwner(category) === module.key</code>. Otherwise the row is treated as not
+found (<code>404</code>), so a non-owning office cannot even see it exists.</li>
+</ul>
+<h3>7.8 The onboarding gate</h3>
+<p><code>isOnboardingRole(role)</code> is true for every role <strong>except</strong>
+<code>admissions_officer</code>. A user whose <code>onboarding_status !== &#39;complete&#39;</code> is locked
+to <strong>Admissions</strong> + <strong>My profile</strong> on both the client (<code>getNavigation</code>,
+<code>renderPage</code>) and by being unable to reach other data (their role still carries
+normal API permissions, but the UI cannot navigate away and the home route
+redirects to admissions). Completing the admission form <em>and</em> getting it
+approved by the Admissions Officer sets <code>onboarding_status = &#39;complete&#39;</code>.</p>
+<p>In practice the gate only ever applies to accounts <strong>created through the
+admission form</strong>: the seeder marks every pre-existing demo account <code>complete</code>,
+and skips any user that has an application which is not yet approved. So a fresh
+database gives you 23 immediately usable demo accounts, while a real applicant
+still experiences the full locked-until-approved journey.</p>
+<hr>
+<h2>8. Feature Walkthrough</h2>
+<p>This section describes each feature as implemented, organised by role. Page keys
+refer to the <code>page</code> state / navigation keys in <code>src/App.jsx</code>.</p>
+<h3>8.1 Authentication, onboarding &amp; profile</h3>
+<p><strong>Sign in</strong> (<code>POST /api/auth/login</code>) — email + password. The demo student login
+is <code>student@campus.test</code> / <code>Campus123!</code>; every fixed <code>@campus.test</code> account uses
+the same demo password. Tokens last 8 hours.</p>
+<p><strong>Admission / onboarding form</strong> (<code>admissions</code>, page <code>AdmissionPage</code>) — this is how
+a <strong>new</strong> applicant joins. Any signed-in user can open <strong>Apply for admission</strong>
+(the nav entry is shown to the student role, and <code>renderPage</code> serves the form to
+every non-Admissions role). The form captures identity details, a <strong>profile
+picture</strong> (live camera capture via
+<code>CameraCapture</code>, or upload), and a supporting document, then saves a draft
+(<code>POST /api/admissions/application</code>) and submits
+(<code>POST /api/admissions/application/submit</code>). Submitting <strong>creates the
+applicant&#39;s own account</strong> with the email and password they chose, and moves the
+application to that account; the shared demo login remains a clean applicant
+form.</p>
+<ul>
+<li><strong>Student form:</strong> Program, Year level, Previous school, Grade 12 score (%),
+Grade 12 document.</li>
+<li><strong>Staff form:</strong> Qualification, Experience, Graduated campus, CGPA, Degree
+document.</li>
+</ul>
+<p><strong>Admissions review</strong> (<code>admissions</code>, page <code>AdmissionsOfficePage</code>) — the
+Admissions Officer sees all applications, can open/download the uploaded
+document (<code>GET /api/admissions/applications/:userId/document</code>) and see the
+captured photo, then <strong>approve</strong> or <strong>reject</strong> with a note. Approval
+(<code>POST .../approve</code>) creates/updates the student record (with the next
+<code>STU-2026-###</code> number) or, for staff, just activates the account, issues the
+digital ID, and sets <code>onboarding_status = &#39;complete&#39;</code>.</p>
+<p><strong>My profile</strong> (<code>profile</code>) — shows identity, role, and photo. The picture editor
+uses the same camera/upload path (<code>POST /api/profile/photo</code>), and a
+<strong>Change password</strong> panel (<code>POST /api/profile/password</code>) verifies the current
+password and requires ≥ 8 characters — except for the fixed demo accounts.
+Saving a photo refreshes the sidebar, topbar, dashboard, digital ID, directory,
+and review lists immediately (<code>refreshUser</code>).</p>
+<h3>8.2 Student features</h3>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Overview</td>
+<td><code>home</code></td>
+<td>Counts for enrolled courses, outstanding fees, attendance.</td>
+</tr>
+<tr>
+<td>Digital student ID</td>
+<td><code>student-id</code></td>
+<td>ATM-style printable campus card with a QR credential (details in §8.8).</td>
+</tr>
+<tr>
+<td>Course registration</td>
+<td><code>courses</code></td>
+<td>Browse sections, register/drop with rule checks (details in §10.2).</td>
+</tr>
+<tr>
+<td>Timetable</td>
+<td><code>timetable</code></td>
+<td>Weekly schedule from active enrollments.</td>
+</tr>
+<tr>
+<td>Degree audit</td>
+<td><code>degree-audit</code></td>
+<td>Credit progress against <code>degree_requirements</code> for the program.</td>
+</tr>
+<tr>
+<td>Grades &amp; GPA</td>
+<td><code>grades</code></td>
+<td>Grade per course, letter grade, and cumulative GPA.</td>
+</tr>
+<tr>
+<td>Transcript</td>
+<td><code>transcript</code></td>
+<td>Printable, QR-verifiable transcript (§8.7).</td>
+</tr>
+<tr>
+<td>Letters &amp; certificates</td>
+<td><code>documents</code></td>
+<td>Enrollment letter &amp; certificate of enrollment (§8.7).</td>
+</tr>
+<tr>
+<td>Course evaluations</td>
+<td><code>evaluations</code></td>
+<td>Anonymous 1–5 rating before grades are released.</td>
+</tr>
+<tr>
+<td>Fees &amp; payments</td>
+<td><code>fees</code></td>
+<td>Invoices, balances, and simulated payments.</td>
+</tr>
+<tr>
+<td>Attendance</td>
+<td><code>attendance</code></td>
+<td>Recent attendance records.</td>
+</tr>
+<tr>
+<td>Class entry scanner</td>
+<td><code>attendance-kiosk</code></td>
+<td>Wall scanner (also usable by students) (§8.3).</td>
+</tr>
+<tr>
+<td>Holds</td>
+<td><code>holds</code></td>
+<td>Active registration holds that block enrollment.</td>
+</tr>
+<tr>
+<td>Clearance tracker</td>
+<td><code>clearance</code></td>
+<td>Library/finance/dorm/lab/department clearance rows (§10.5).</td>
+</tr>
+<tr>
+<td>Student requests</td>
+<td><code>student-requests</code></td>
+<td>Submit &amp; track requests, routed to owner offices (§10.6).</td>
+</tr>
+<tr>
+<td>Medical leave</td>
+<td><code>medical-leave</code></td>
+<td>Status-only medical-leave certificate request.</td>
+</tr>
+</tbody></table>
+<h3>8.3 Instructor features</h3>
+<ul>
+<li><strong>My classes</strong> (<code>classes</code>, <code>InstructorPage</code>) — the instructor&#39;s sections with
+enrolled counts, a per-date roster, manual attendance entry, grade entry, and
+the <strong>Start attendance / End attendance</strong> controls.</li>
+<li><strong>Automatic attendance</strong> — see §10.3 for the full lifecycle. In short: the
+instructor starts a session, students scan their digital ID at the wall, and
+the roster fills itself in (present / late / absent) using the <em>scheduled</em>
+class start time and a grace window (<code>late_after_minutes</code>, default 10). The
+roster auto-refreshes while a session is open and shows how each mark was made
+(<code>scanned &lt;time&gt;</code>, <code>auto absent</code>, or <code>manual</code>).</li>
+<li><strong>Class entry scanner</strong> (<code>attendance-kiosk</code>) — the wall device view; always
+active, lists classes taking attendance plus classes currently in session.</li>
+<li><strong>At-risk students</strong> (<code>at-risk</code>) — students with attendance &lt; 75% or a score
+&lt; 60, with reasons.</li>
+<li><strong>Teaching services</strong> (<code>teaching-services</code>) — a work queue covering syllabus,
+materials, messaging, office hours, at-risk alerts, thesis advising, workload,
+leave/substitute, grade reminders, research profile, question bank,
+invigilation, and assessments.</li>
+<li><strong>My timetable</strong> (<code>timetable</code>) — the instructor&#39;s teaching schedule.</li>
+</ul>
+<p><strong>Grade entry</strong> — <code>PUT /api/instructor/enrollments/:enrollmentId/grade</code> accepts
+0–100, only for the instructor&#39;s own sections, and sets the enrollment to
+<code>completed</code>. Grade letters are derived (A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, else F).</p>
+<h3>8.4 Registrar, Department Head, Dean &amp; Advisor</h3>
+<ul>
+<li><strong>Student directory</strong> (<code>students</code>) — searchable list (Registrar / Department
+Head). Opening a student (<code>GET /api/students/:id</code>) shows identity and photo,
+outstanding fees, attendance rate, active holds, course history with grades,
+and office clearance on one screen.</li>
+<li><strong>Course offerings</strong> (<code>courses</code>) — create a catalogue course
+(<code>POST /api/courses</code>, code like <code>BIO101</code>) and schedule a section
+(<code>POST /api/sections</code>: semester, section code, day, start/end, room,
+capacity, instructor). Duplicate sections, room double-bookings, instructor
+clashes, and bad times are rejected with clear messages and are audit-logged.
+New offerings appear immediately for students and for the assigned instructor.</li>
+<li><strong>Transcripts</strong> (<code>transcript</code>) and <strong>Letters &amp; certificates</strong> (<code>documents</code>) —
+the Registrar / Department Head / Advisor can open any student&#39;s document by
+student number (§8.7).</li>
+<li><strong>Clearance</strong> (<code>clearance</code>), <strong>Fee records</strong> (<code>fees</code>), <strong>Holds</strong> (<code>holds</code>).</li>
+<li><strong>Registrar services</strong> (<code>registrar-services</code>) — queue for admissions records,
+enrollment processing, official transcript issuance, academic calendar,
+promotion, registration windows, document QR verification, credit transfer,
+duplicate merge, withdrawal/readmission, graduation checklist, diploma log,
+grade-change audit, and alumni handover.</li>
+</ul>
+<h4>Registration rules enforced by <code>POST /api/courses/:sectionId/register</code></h4>
+<p>A registration attempt is checked in this order, and the first failure stops it:</p>
+<ol>
+<li><strong>Registration hold</strong> — an active row in <code>registration_holds</code> (financial,
+library, disciplinary, academic, housing) blocks registration with the hold&#39;s
+own message. Holds are cleared by the office that placed them
+(<code>POST /api/holds/:id/clear</code>).</li>
+<li><strong>Prerequisites</strong> — every course that <code>prerequisites</code> lists for the target
+course must already be <strong>completed with a score of 60 or more</strong>. Failing this
+returns <code>409 Prerequisite not met — you must pass CS101 first.</code></li>
+<li><strong>Credit ceiling</strong> — the student&#39;s credits for the same semester, plus the
+new course, may not exceed <code>MAX_SEMESTER_CREDITS</code> (24 by default, overridable
+with the <code>MAX_SEMESTER_CREDITS</code> environment variable). Exceeding it returns
+<code>409</code> naming the projected total and the limit. <strong>An approved
+<code>overload</code> request lifts the ceiling</strong> — the student files it in
+<code>student-requests</code>, the Registrar or Advisor approves it, and the same
+registration then succeeds.</li>
+<li><strong>Capacity</strong> — the section must have a free seat.</li>
+<li><strong>Schedule conflict</strong> — two enrolled sections may not overlap on the same day
+of the same semester.</li>
+</ol>
+<p>The decision logic for rules 2 and 3 lives in <code>shared/academic.js</code>
+(<code>prerequisiteGaps</code>, <code>exceedsCreditLimit</code>), so it is unit-tested in
+<code>test/academic.test.js</code> and can be reused outside the HTTP layer.</p>
+<ul>
+<li><strong>Student requests</strong> (<code>student-requests</code>) — the central queue the Registrar and
+Advisor manage (§10.6).</li>
+<li><strong>Audit log</strong> (<code>audit-logs</code>) — the most recent 150 sensitive actions
+(Registrar, IT, Executive).</li>
+<li><strong>Department planning</strong> (<code>department-planning</code>) — offerings, workload balance,
+grade moderation, curriculum, student approvals, budget, staff review,
+recruitment, thesis assignment (Department Head).</li>
+<li><strong>School approvals</strong> (<code>school-approvals</code>) — programs, curriculum, cross-dept
+timetable, grade-change approval, dismissal, readmission, graduation lists,
+KPIs, accreditation, staffing, grants, and disciplinary appeals, <strong>plus
+routed grade appeals</strong> (Dean).</li>
+<li><strong>Advising &amp; counseling</strong> (<code>advising</code>) — advisee meetings, course plans,
+probation referrals, welfare referrals (Advisor).</li>
+</ul>
+<h3>8.5 Office work queues</h3>
+<p>Every administrative role gets a dedicated queue rendered by the generic
+<code>WorkspacePage</code>. The user can create items from the module&#39;s categories and move
+them through <code>open → in_review → approved / rejected / completed / on_hold</code>, and
+set priority. Examples:</p>
+<table>
+<thead>
+<tr>
+<th>Office</th>
+<th>Module</th>
+<th>Sample categories</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Finance</td>
+<td><code>finance-operations</code></td>
+<td>scholarship/waiver, installment, loan, refund, penalty, reconciliation, clearance, cashier close</td>
+</tr>
+<tr>
+<td>Library</td>
+<td><code>library-services</code></td>
+<td>catalog, circulation, fine, reservation, digital access, thesis repository, clearance</td>
+</tr>
+<tr>
+<td>Dormitory</td>
+<td><code>housing</code></td>
+<td>room/bed allocation, roommate, swap, check-in/out, inventory, maintenance, visitor/curfew, dorm fee</td>
+</tr>
+<tr>
+<td>Student Affairs</td>
+<td><code>student-affairs</code></td>
+<td>club/event approval, discipline, hearing, counselling referral, special-needs, complaint, lost &amp; found</td>
+</tr>
+<tr>
+<td>Security</td>
+<td><code>campus-security</code></td>
+<td>entry/exit log, visitor, vehicle pass, incident, exam access</td>
+</tr>
+<tr>
+<td>Clinic</td>
+<td><code>clinic-operations</code></td>
+<td>appointment, prescription, medical leave status, vaccination (<strong>status only</strong>)</td>
+</tr>
+<tr>
+<td>Cafeteria</td>
+<td><code>cafeteria</code></td>
+<td>meal plan, sponsored meals, meal count</td>
+</tr>
+<tr>
+<td>Lab/Property</td>
+<td><code>laboratory-property</code></td>
+<td>lab booking, equipment checkout, asset inventory, maintenance, safety training, lab clearance</td>
+</tr>
+<tr>
+<td>IT</td>
+<td><code>it-services</code></td>
+<td>account/role request, password reset, Wi-Fi access, backup, system health, email/LMS</td>
+</tr>
+<tr>
+<td>HR</td>
+<td><code>human-resources</code></td>
+<td>staff record, contract, leave, attendance, recruitment, promotion, training, performance</td>
+</tr>
+<tr>
+<td>Research/PG</td>
+<td><code>research</code></td>
+<td>proposal, supervisor, defense, plagiarism, funding, publication</td>
+</tr>
+<tr>
+<td>Career/Alumni</td>
+<td><code>career-alumni</code></td>
+<td>internship, employer, job posting, CV profile, tracer survey, alumni event</td>
+</tr>
+<tr>
+<td>Quality Assurance</td>
+<td><code>quality-assurance</code></td>
+<td>course evaluation, accreditation evidence, internal audit, compliance</td>
+</tr>
+<tr>
+<td>Executive</td>
+<td><code>executive-governance</code></td>
+<td>university KPI, policy, senate decision, committee minutes, university-wide approval</td>
+</tr>
+<tr>
+<td>Registrar / IT / Executive</td>
+<td><code>audit-review</code></td>
+<td>grade-change, payment, clearance, hold, account, policy</td>
+</tr>
+</tbody></table>
+<h3>8.6 Parent / Guardian</h3>
+<p>Page <code>guardian-summary</code> (<code>GuardianPage</code>) shows, for the linked student, their
+attendance percentage, recent grades, outstanding fees, and pending clearance,
+plus summary-only categories (event consent, medical-treatment consent status,
+disciplinary notice). It is read-only and deliberately excludes sensitive
+clinical or case details.</p>
+<h3>8.7 Documents: transcript, enrollment letter, certificate</h3>
+<p>Three printable, QR-verifiable documents share one design:</p>
+<ul>
+<li><strong>Transcript</strong> — <code>buildTranscript()</code> groups the student&#39;s graded enrollments by
+semester, computes per-semester GPA and a cumulative GPA, and derives standing
+(Distinction ≥ 3.5, Good standing ≥ 2.0, else Academic warning).</li>
+<li><strong>Enrollment Letter</strong> and <strong>Certificate of Enrollment</strong> — <code>buildDocument()</code>
+reuses <code>buildTranscript()</code> for identity, then writes type-specific paragraphs
+using the latest semester&#39;s registration (course count, credit hours, GPA).
+A <code>studentYearLabel()</code>/<code>levelPhrase</code> pair renders <code>Year N</code> or <code>Remedial</code>
+correctly.</li>
+</ul>
+<p><strong>Official gating.</strong> A transcript/letter/certificate is stamped <strong>official</strong>
+when the matching request (<code>category</code> = <code>transcript</code>, <code>enrollment-letter</code>, or
+<code>certificate</code>) is <code>approved</code> or <code>completed</code> — <strong>or</strong> whenever a staff member
+(Registrar / Department Head / Advisor) generates it, who always see the
+official version. A student&#39;s own copy is &quot;unofficial&quot; until their request is
+completed.</p>
+<p><strong>Verification.</strong> Each generated document embeds a JWT (<code>typ: &#39;transcript&#39;</code> or
+<code>&#39;document&#39;</code>) as a QR payload. Public endpoints
+(<code>GET /api/transcript/verify</code>, <code>GET /api/document/verify</code>) validate it and
+return the holder&#39;s name, number, program, and (for transcripts) GPA and
+credits.</p>
+<p><strong>Download / print.</strong> &quot;Download&quot; calls <code>POST /api/transcript/download</code> (or
+<code>/api/document/download</code>, which audit-logs the action) and the page prints via
+the browser&#39;s print dialog, whose <strong>Save as PDF</strong> produces the file. Print CSS
+in <code>styles.css</code> renders a university header, an identity block, the QR code, and
+the official/unofficial stamp.</p>
+<h3>8.8 Digital student ID</h3>
+<p><code>StudentIdPage</code> renders an ATM-style card using <code>GET /api/student-id</code>:</p>
+<ul>
+<li><strong>Card number</strong> — students get <code>MTU-STU-####</code>; all staff share the
+<code>MTU-STF-####</code> series (<code>cardPrefix</code>).</li>
+<li><strong>QR credential</strong> — a 12-hour <code>campus_id</code> JWT. Anyone can verify it at
+<code>GET /api/student-id/verify</code>, which also logs the scan
+(<code>id_scan_logs</code>) with a <code>location</code>.</li>
+<li><strong>One-time print</strong> — <code>POST /api/student-id/print</code> marks <code>printed_at</code>; a card
+can be printed once, after which reissue is required.</li>
+<li><strong>Lost &amp; reissue</strong> — a holder reports a lost card
+(<code>POST /api/student-id/report-lost</code>); the Registrar / IT see lost reports
+(<code>GET /api/student-id/lost-reports</code>) and enable a replacement
+(<code>POST /api/student-id/reissue</code>), which clears <code>printed_at</code>/<code>lost_reported_at</code>
+and sets the card active again. A lost card is rejected at the scanner.</li>
+<li><strong>Uses</strong> — students: campus entry, library, cafeteria, exams; staff: campus
+entry.</li>
+</ul>
+<h3>8.9 Fees, holds &amp; clearance</h3>
+<ul>
+<li><strong>Fees</strong> (<code>fees</code>) — invoices with amount/balance/due date and a derived status
+(paid / partial / due). <code>POST /api/fees/:invoiceId/pay</code> records a <strong>simulated</strong>
+payment in a transaction, cannot exceed the balance, and audit-logs the
+transaction.</li>
+<li><strong>Holds</strong> (<code>holds</code>) — active registration holds (financial, library,
+disciplinary, academic, housing). Registrar / Finance / Library / Student
+Affairs can place (<code>POST /api/holds</code>) and clear
+(<code>PATCH /api/holds/:id/clear</code>) them. Students see their own. Active holds
+block course registration.</li>
+<li><strong>Clearance</strong> (<code>clearance</code>) — five office rows per student. Offices with the
+matching permission can update the status of <strong>their own</strong> office&#39;s rows only
+(<code>PUT /api/clearance/:id</code>); a finance user cannot clear a library row.</li>
+</ul>
+<h3>8.10 Cross-cutting features</h3>
+<ul>
+<li><strong>Clearance chaining</strong> library → finance → dormitory → laboratory →
+department.</li>
+<li><strong>Student-request routing</strong> (§7.6, §10.6).</li>
+<li><strong>Clearance applications create real rows</strong> — submitting <code>clearance-apply</code>
+upserts five <code>pending</code> clearance rows (preserving any existing <code>cleared</code>).</li>
+<li><strong>QR ID verification &amp; scan logging.</strong></li>
+<li><strong>One-time-print campus IDs</strong> with a lost/reissue workflow for every role.</li>
+<li><strong>Approval-oriented queues</strong> for sensitive academic/administrative actions.</li>
+<li><strong>Holds that block registration.</strong></li>
+<li><strong>Audit log</strong> for Registrar, IT, and Executive.</li>
+<li><strong>Role-restricted queues</strong> — medical, advising, discipline, and similar data
+are not broadly visible.</li>
+</ul>
+<hr>
+<h2>9. API Reference</h2>
+<p>Base URL: <code>http://localhost:4000</code> (the browser reaches it through the Vite
+<code>/api</code> proxy). All routes are prefixed <code>/api</code>. Except for the public routes,
+every request must send <code>Authorization: Bearer &lt;jwt&gt;</code>. &quot;Allow&quot; lists the roles
+permitted by the route&#39;s <code>allow(...)</code> guard; routes without a listed allow are
+available to any authenticated user (with additional in-handler checks).</p>
+<h3>9.1 System &amp; authentication</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/health</code></td>
+<td>public</td>
+<td>Liveness check → <code>{ status: &#39;ok&#39; }</code>.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/login</code></td>
+<td>public (rate-limited)</td>
+<td>Email + password → <code>{ token, user }</code>.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/auth/me</code></td>
+<td>any signed-in</td>
+<td>Returns the current user + photo.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/dashboard</code></td>
+<td>any signed-in</td>
+<td>Role-aware summary counts.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/roles</code></td>
+<td>public (after auth)</td>
+<td>Lists all roles, labels, and demo emails.</td>
+</tr>
+</tbody></table>
+<h3>9.2 Profile</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/profile</code></td>
+<td>any signed-in</td>
+<td>Full profile for the current user.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/profile/photo</code></td>
+<td>any signed-in</td>
+<td>Set/replace the profile picture (base64, ≤ 900 KB).</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/profile/password</code></td>
+<td>any signed-in</td>
+<td>Change password (current password required; ≥ 8 chars).</td>
+</tr>
+</tbody></table>
+<h3>9.3 Work queues (modules)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/workspace/:moduleKey</code></td>
+<td>module readers</td>
+<td>List a queue&#39;s items <strong>plus routed student requests</strong>; adds <code>category_label</code> and <code>routed</code>.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/workspace/:moduleKey</code></td>
+<td>module creators</td>
+<td>Create a work item; for <code>student-requests</code> it computes the owner office and runs the clearance hook.</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/workspace/:moduleKey/:id</code></td>
+<td>module managers</td>
+<td>Update <code>status</code>/<code>priority</code>; only the owning office may update a routed student request.</td>
+</tr>
+</tbody></table>
+<h3>9.4 Students &amp; catalogue</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/students</code></td>
+<td>registrar, department_head</td>
+<td>Searchable student directory.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/students/:id</code></td>
+<td>registrar, department_head</td>
+<td>Full academic record for one student.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/courses</code></td>
+<td>any signed-in</td>
+<td>Course offerings (with the student&#39;s enrollment flags).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/instructors</code></td>
+<td>registrar, department_head</td>
+<td>Instructors available for assignment.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/courses</code></td>
+<td>registrar, department_head</td>
+<td>Add a catalogue course.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/sections</code></td>
+<td>registrar, department_head</td>
+<td>Create a course offering (section) + assign instructor.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/courses/:sectionId/register</code></td>
+<td>student</td>
+<td>Register for a section (holds → prerequisites → credit ceiling → capacity → conflict).</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/enrollments/:id</code></td>
+<td>student</td>
+<td>Drop an active enrollment.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/timetable</code></td>
+<td>student, instructor</td>
+<td>Weekly schedule.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/grades</code></td>
+<td>student</td>
+<td>Grades, letter grades, GPA, credits.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/degree-audit</code></td>
+<td>student, academic_advisor, registrar</td>
+<td>Credit progress vs. <code>degree_requirements</code>.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/attendance</code></td>
+<td>student</td>
+<td>Recent attendance records.</td>
+</tr>
+</tbody></table>
+<h3>9.5 Instructor</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/instructor/sections</code></td>
+<td>instructor</td>
+<td>The instructor&#39;s sections + enrolled counts.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/instructor/sections/:sectionId/roster</code></td>
+<td>instructor</td>
+<td>Roster for a date, with attendance status/source + scan times + session.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/instructor/sections/:sectionId/attendance</code></td>
+<td>instructor</td>
+<td>Manual attendance for records.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/instructor/sections/:sectionId/attendance-session</code></td>
+<td>instructor</td>
+<td><strong>Start automatic attendance</strong> (backfills any pre-session scans).</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/instructor/attendance-sessions/:sessionId/close</code></td>
+<td>instructor</td>
+<td><strong>End attendance</strong> → absent sweep, returns counts.</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/instructor/enrollments/:enrollmentId/grade</code></td>
+<td>instructor</td>
+<td>Save a 0–100 grade (marks enrollment completed).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/instructor/at-risk</code></td>
+<td>instructor</td>
+<td>Students with low attendance or failing scores.</td>
+</tr>
+</tbody></table>
+<h3>9.6 Attendance scanner (kiosk)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/attendance/kiosk</code></td>
+<td>any signed-in</td>
+<td>Open sessions + classes currently in session (always-active wall).</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/attendance/kiosk/scan</code></td>
+<td>any signed-in</td>
+<td>Record a scan (QR token, card number, or student number) → status.</td>
+</tr>
+</tbody></table>
+<h3>9.7 Fees, clearance &amp; holds</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/fees</code></td>
+<td>student, finance, registrar</td>
+<td>Invoices with derived status.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/fees/:invoiceId/pay</code></td>
+<td>student, finance</td>
+<td>Record a simulated payment (≤ balance).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/clearance</code></td>
+<td>student, registrar, finance, department_head, library, dormitory, laboratory_property</td>
+<td>Clearance rows (own, or by <code>studentId</code>).</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/clearance/:id</code></td>
+<td>same set</td>
+<td>Update status/note — <strong>own office only</strong>.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/holds</code></td>
+<td>student, registrar, finance, library, student_affairs</td>
+<td>Registration holds (own; offices may filter <code>active=1</code>).</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/holds</code></td>
+<td>registrar, finance, library, student_affairs</td>
+<td>Place a hold.</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/holds/:id/clear</code></td>
+<td>registrar, finance, library, student_affairs</td>
+<td>Clear an active hold.</td>
+</tr>
+</tbody></table>
+<h3>9.8 Campus ID</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/student-id</code></td>
+<td>any signed-in</td>
+<td>Card data, QR payload, and <code>verifyPath</code>.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/student-id/print</code></td>
+<td>any signed-in</td>
+<td>Mark the card printed (once).</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/student-id/report-lost</code></td>
+<td>any signed-in</td>
+<td>Report the card lost.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/student-id/lost-reports</code></td>
+<td>registrar, it_administrator, university_executive</td>
+<td>List lost cards.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/student-id/reissue</code></td>
+<td>registrar, it_administrator</td>
+<td>Enable a replacement (re-activate).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/student-id/verify</code></td>
+<td>public</td>
+<td>Verify a QR ID token; logs a scan.</td>
+</tr>
+</tbody></table>
+<h3>9.9 Admissions / onboarding</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/admissions/application</code></td>
+<td>onboarding roles</td>
+<td>The current user&#39;s application (or null).</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/admissions/application</code></td>
+<td>onboarding roles</td>
+<td>Save/update the draft application.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/admissions/application/submit</code></td>
+<td>onboarding roles</td>
+<td>Submit; creates the applicant&#39;s own account.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/admissions/applications</code></td>
+<td>admissions_officer</td>
+<td>All applications (ordered submitted first).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/admissions/applications/:userId/document</code></td>
+<td>admissions_officer</td>
+<td>Download the uploaded supporting document.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/admissions/applications/:userId/approve</code></td>
+<td>admissions_officer</td>
+<td>Approve → create student record / activate staff + ID.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/admissions/applications/:userId/reject</code></td>
+<td>admissions_officer</td>
+<td>Reject with a note.</td>
+</tr>
+</tbody></table>
+<h3>9.10 Transcripts &amp; documents</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/transcript</code></td>
+<td>student, registrar, academic_advisor, department_head</td>
+<td>Transcript data + <code>official</code> flag + QR token.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/transcript/verify</code></td>
+<td>public</td>
+<td>Verify a transcript QR token.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/transcript/download</code></td>
+<td>same set</td>
+<td>Audit-log a download; print via browser.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/document</code></td>
+<td>same set</td>
+<td>Enrollment letter / certificate (<code>?type=</code>).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/document/verify</code></td>
+<td>public</td>
+<td>Verify a document QR token.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/document/download</code></td>
+<td>same set</td>
+<td>Audit-log a document download.</td>
+</tr>
+</tbody></table>
+<h3>9.11 Evaluations, guardian &amp; audit</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Allow</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/evaluations</code></td>
+<td>student</td>
+<td>Courses with evaluation eligibility.</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/evaluations</code></td>
+<td>student</td>
+<td>Submit an anonymous 1–5 rating (only before grades release).</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/guardian/student</code></td>
+<td>parent_guardian</td>
+<td>Linked-student attendance, fees, clearance, grades.</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/audit-logs</code></td>
+<td>registrar, it_administrator, university_executive</td>
+<td>Most recent 150 audit rows.</td>
+</tr>
+</tbody></table>
+<h3>9.12 Error format</h3>
+<p>Any thrown error is returned as JSON with an HTTP status and an <code>error</code> string:</p>
+<pre><code class="language-json">{ &quot;error&quot;: &quot;Email or password is incorrect.&quot; }
+</code></pre>
+<p>Status meanings: <code>400</code> validation, <code>401</code> unauthenticated/invalid token, <code>403</code>
+not permitted, <code>404</code> not found (also used to hide rows from non-owners), <code>409</code>
+conflict (duplicate / already done), <code>429</code> rate-limited, <code>500</code> unexpected. MySQL
+duplicate-key errors are mapped to <code>409</code> with a friendly message, and <code>5xx</code>
+messages are generic (details are logged server-side).</p>
+<hr>
+<h2>10. Key Workflows</h2>
+<h3>10.1 Onboarding → approval → digital ID</h3>
+<pre><code>Applicant (any role except Admissions Officer)
+  │ sign in with the fixed demo email / password
+  ▼
+Admissions form (locked navigation: Admissions + My profile only)
+  │ fill details + capture/upload a photo + attach a document
+  │ POST /api/admissions/application            (save draft)
+  │ POST /api/admissions/application/submit     (submit)
+  ▼
+Server: creates the applicant&#39;s OWN account (email + chosen password),
+        moves the application onto it, status = &#39;submitted&#39;
+  │
+  ▼
+Admissions Officer
+  │ GET  /api/admissions/applications
+  │ GET  .../:userId/document   (review the actual upload)
+  │ POST .../:userId/approve    (or /reject)
+  ▼
+Server: student → create students row + STU-2026-### number
+        staff   → activate the account
+        ensure the campus ID card, set onboarding_status = &#39;complete&#39;
+  │
+  ▼
+Applicant signs in with their own email → full role navigation unlocked
+</code></pre>
+<h3>10.2 Course registration</h3>
+<pre><code>Student → Course registration (GET /api/courses)
+  │ choose a section → POST /api/courses/:sectionId/register
+  ▼
+Server (single transaction):
+  1. reject if any ACTIVE registration_hold exists
+  2. lock the section FOR UPDATE
+  3. reject if already enrolled / already completed
+  4. reject if enrolled in another section of the SAME course+semester
+  5. reject if the section is at capacity
+  6. reject on a schedule (day + overlapping time) conflict
+  7. insert (or re-activate) the enrollment
+  8. audit-log &quot;register_course&quot;
+  ▼
+Enrollment appears in Timetable, Grades, Degree audit, and the roster
+Dropping: DELETE /api/enrollments/:id (only while enrolled and ungraded)
+</code></pre>
+<h3>10.3 Automatic attendance (digital-ID wall scanner)</h3>
+<pre><code>Instructor → My classes → pick section + date → Start attendance
+  POST /api/instructor/sections/:sectionId/attendance-session
+      · closes any due sessions lazily
+      · creates/opens a session with a grace window (default 10 min)
+      · close time = scheduled class end (else now + 3h)
+      · BACKFILLS scans taken earlier that day
+  ▼
+Student walks in → Class entry scanner → scan digital ID (QR / card no. / student no.)
+  POST /api/attendance/kiosk/scan
+      · resolves the code to a user (QR token → card_id → student_number)
+      · rejects a card reported lost
+      · if a session is open:  status = present (inside grace) | late (after)
+      · if no session yet:     records the entry time in attendance_scan_logs
+  ▼
+Roster auto-refreshes; each mark shows its source (scan / auto / manual)
+  ▼
+Instructor → End attendance   (or the session auto-closes at class end)
+  POST /api/instructor/attendance-sessions/:sessionId/close
+      · INSERT IGNORE &#39;absent&#39; for every enrolled student who never scanned
+      · returns present / late / absent / excused counts
+</code></pre>
+<p>Key rules: uses the <strong>scheduled</strong> start time (not the moment Start was pressed)
+to judge lateness; a re-scan never overwrites a recorded status; the earliest
+entry time is kept; closing is triggered explicitly <strong>and</strong> lazily on the next
+roster/scanner read, so no cron job is needed.</p>
+<h3>10.4 Transcript / certificate official unlock</h3>
+<pre><code>Student → Transcript or Letters &amp; certificates
+  GET /api/transcript   or   GET /api/document?type=enrollment-letter|certificate
+  ▼
+Server: buildTranscript() groups graded enrollments by semester,
+        computes per-term + cumulative GPA and standing;
+        buildDocument() reuses it and writes letter/certificate paragraphs.
+  · looks up the matching student-requests item
+    (category transcript / enrollment-letter / certificate)
+  · official = staff user  OR  request status ∈ {approved, completed}
+  · signs a 30-day QR token (typ transcript | document)
+  ▼
+Page renders the printable document (header, identity, QR, stamp)
+  → Download → POST /api/transcript|document/download (audit-logged)
+  → browser Print → &quot;Save as PDF&quot;
+Third party scans the QR → GET /api/transcript/verify | /api/document/verify
+</code></pre>
+<h3>10.5 Clearance</h3>
+<pre><code>Student → Clearance tracker  (GET /api/clearance)
+  five rows: library, finance, dormitory, laboratory, department
+  ▼
+Each office updates ONLY its own rows:
+  PUT /api/clearance/:id   → pending | cleared | hold  (+ note)
+  a finance user changing a library row → 403
+  ▼
+All five cleared → the student is fully cleared
+(Submitting &quot;Apply for clearance&quot; opens/reopens the five rows as pending.)
+</code></pre>
+<h3>10.6 Student-request routing</h3>
+<pre><code>Student → Student requests → choose a category + title/details
+  POST /api/workspace/student-requests
+  ▼
+Server: stores the row (module_key = &#39;student-requests&#39;) and computes
+        ownerKey = requestOwner(category)
+        · transcript / enrollment-letter / certificate / overload /
+          withdrawal / substitution / graduation / volunteer-hours /
+          clearance-apply  →  ownerKey = &#39;student-requests&#39; (Registrar/Advisor)
+        · grade-appeal → school-approvals ;  housing/roommate → housing ;
+          club-event → student-affairs ;  internship → career-alumni ;
+          thesis → research
+        · &quot;clearance-apply&quot; also upserts the five clearance rows
+        response names the destination office (shown in the toast)
+  ▼
+Owning office opens its queue:
+  GET /api/workspace/&lt;ownerModule&gt;   → includes the routed row
+                                       (category_label + routed: true)
+  PATCH /api/workspace/&lt;ownerModule&gt;/:id   → update status/priority
+  · only the owning office passes the ownership check; others get 404
+  ▼
+Completing a transcript / enrolment-letter / certificate request unlocks the
+student&#39;s OFFICIAL document (see §10.4)
+</code></pre>
+<hr>
+<h2>11. Security</h2>
+<h3>11.1 Authentication</h3>
+<ul>
+<li>Passwords are hashed with <strong>bcrypt</strong> (cost 12) — never stored in plain text.</li>
+<li>Sessions are <strong>stateless JWTs</strong> signed with <code>JWT_SECRET</code>; tokens expire in
+8 hours. In production the secret is mandatory
+(<code>throw new Error(&#39;JWT_SECRET must be set in production.&#39;)</code>).</li>
+<li>The login route is <strong>rate-limited</strong> (<code>express-rate-limit</code>, 1000 attempts per
+15-minute window per client) to blunt brute-force attempts.</li>
+<li>Content tokens (ID 12 h, transcript/document 30 d) are separate from session
+tokens and are only accepted by the matching <code>/verify</code> endpoint (the token
+<code>typ</code> is checked).</li>
+</ul>
+<h3>11.2 Authorisation</h3>
+<ul>
+<li>Every non-public route sits behind <code>app.use(&#39;/api&#39;, authenticate)</code>.</li>
+<li>Endpoints are additionally guarded by <code>allow(...roles)</code>.</li>
+<li>Work-queue access is checked with <code>canReadModule</code> / <code>canCreateModule</code> /
+<code>canManageModule</code>, and updates re-check <strong>ownership</strong> of the specific row.</li>
+<li>Student-scoped queues only return the caller&#39;s own rows.</li>
+<li>Non-owners receive <code>404</code> (not <code>403</code>) for rows they cannot see, so existence is
+not leaked.</li>
+</ul>
+<h3>11.3 Input handling &amp; data integrity</h3>
+<ul>
+<li>All SQL uses <strong>parameterised queries</strong> (<code>?</code> placeholders) via <code>mysql2</code>, so
+user input cannot inject SQL.</li>
+<li>Every input is validated (types, lengths, regexes, enums) before use.</li>
+<li>Multi-step writes run in <strong>transactions</strong> with <code>rollback</code> on error.</li>
+<li>Uploads are capped at <strong>900 KB</strong> (<code>MAX_BLOB_BYTES</code>) to fit the DB packet limit.</li>
+<li>Concurrency-sensitive card issuance uses a <strong>named lock</strong>.</li>
+</ul>
+<h3>11.4 Transport &amp; headers</h3>
+<ul>
+<li><strong>helmet</strong> sets sensible security headers.</li>
+<li><strong>CORS</strong> is restricted to <code>CLIENT_ORIGIN</code>.</li>
+<li>JSON body size is limited to 8 MB.</li>
+</ul>
+<h3>11.5 Auditing &amp; privacy</h3>
+<ul>
+<li>Sensitive actions write to <code>audit_logs</code> (login, grade changes, payments,
+clearance, holds, document downloads, ID print/lost/reissue, admissions
+decisions, work-item create/update).</li>
+<li>Privacy-sensitive queues are <code>restricted</code> and/or <code>noDetails</code> (medical,
+counselling, discipline, guardian) — they store <strong>status only</strong>, deliberately
+excluding diagnoses and clinical/case detail.</li>
+</ul>
+<h3>11.6 Known security limitations (see §14)</h3>
+<p>HTTP-only local development, no refresh-token rotation, no server-side session
+revocation, secrets in <code>.env</code>, and simulated payments are all appropriate for an
+evaluation MVP but must be hardened before production.</p>
+<hr>
+<h2>12. Testing &amp; Verification</h2>
+<h3>12.1 Automated tests (<code>test/</code>, Node test runner)</h3>
+<p>Run with <code>npm test</code> (<code>node --test</code>) — <strong>11 tests across two files</strong>.</p>
+<p><code>test/roles.test.js</code> validates configuration integrity:</p>
+<ol>
+<li><strong><code>every requested campus role has a unique account and a real workspace</code></strong> —
+asserts exactly <strong>23</strong> roles, unique demo emails matching
+<code>^[^@]+@campus\.test$</code>, a display label for each, and at least one assigned
+page per role.</li>
+<li><strong><code>every workflow module has valid categories and explicit owner permissions</code></strong> —
+every module has a label, non-empty categories and reader/manager roles, and
+consistent permission arrays.</li>
+<li><strong><code>student requests route to real owner offices</code></strong> — every value in
+<code>requestRouting</code> is a real module key, and <code>requestOwner</code> defaults to
+<code>student-requests</code>.</li>
+<li><strong><code>the registrar can open its own student-request queue</code></strong> — the Registrar has
+read and manage access to <code>student-requests</code>.</li>
+</ol>
+<p><code>test/academic.test.js</code> validates the registration rules:</p>
+<ol start="5">
+<li><strong><code>prerequisites are met only when the student has passed every required course</code></strong> —
+an <em>enrolled</em> (not completed) attempt never satisfies a prerequisite, and
+matching is case-insensitive.</li>
+<li><strong><code>the credit ceiling blocks over-limit registrations unless an overload is approved</code></strong> —
+boundaries at exactly the limit pass, one credit over fails, and an approved
+overload lifts the ceiling.</li>
+<li><strong><code>the pass mark is the threshold used to satisfy prerequisites</code></strong> — pins
+<code>PASS_MARK</code> to 60 and sanity-checks <code>MAX_SEMESTER_CREDITS</code>.</li>
+</ol>
+<p><strong>Result: 11/11 tests pass.</strong></p>
+<h3>12.2 Static checks</h3>
+<ul>
+<li><code>npm run check</code> — <code>node --check</code> over <code>server/index.js</code>, <code>server/db.js</code>,
+<code>shared/roles.js</code>, and <code>shared/academic.js</code> (syntax validity).</li>
+<li><code>npm run build</code> — a full Vite production build (catches import/JSX errors).</li>
+</ul>
+<h3>12.3 Manual / functional verification</h3>
+<p>The application was exercised end to end in a browser, including:</p>
+<ul>
+<li>Routing destinations and owner/non-owner update behaviour (owner <code>200</code>,
+non-owner <code>404</code>).</li>
+<li>The Registrar&#39;s student-request queue listing routed items.</li>
+<li>The Dean&#39;s School approvals queue showing a routed grade appeal.</li>
+<li>The Clearance tracker showing five pending rows after a clearance application.</li>
+<li>Certificate rendering and the routing toast naming the destination office.</li>
+<li>Transcript and letter generation, official gating, and QR verification.</li>
+<li><strong>Registration rules, verified live against the running API:</strong> <code>CS201</code>
+(requires <code>CS101</code>, which the demo student holds but has not passed) returned
+<code>409 Prerequisite not met — you must pass CS101 first.</code>; <code>IS301</code> (requires
+<code>IS202</code>, passed with 87) returned <code>201 Course registered successfully.</code></li>
+<li><strong>Credit ceiling, verified live:</strong> with <code>MAX_SEMESTER_CREDITS=8</code> and 6 credits
+held, registering a 4-credit course returned <code>409</code> naming the projection; the
+student then filed an <code>overload</code> request (routed to the Registrar and Academic
+Advisor), the Registrar approved it, and the same registration returned <code>201</code>.</li>
+<li><strong>Onboarding:</strong> all 23 seeded demo accounts sign in as <code>complete</code>; the 18
+pre-existing approved applications were left untouched by the seed.</li>
+<li><strong>Static checks:</strong> <code>node --check</code> over the server and shared modules, plus a
+full <code>npm run build</code>.</li>
+</ul>
+<hr>
+<h2>13. Setup, Configuration &amp; Deployment</h2>
+<h3>13.1 Requirements</h3>
+<ul>
+<li><strong>Node.js 20+</strong> and npm</li>
+<li><strong>MySQL 8.0+</strong></li>
+</ul>
+<h3>13.2 Environment variables (<code>.env</code>, copied from <code>.env.example</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PORT</code></td>
+<td><code>4000</code></td>
+<td>API port.</td>
+</tr>
+<tr>
+<td><code>CLIENT_ORIGIN</code></td>
+<td><code>http://localhost:5173</code></td>
+<td>Allowed CORS origin.</td>
+</tr>
+<tr>
+<td><code>JWT_SECRET</code></td>
+<td><em>(required in production)</em></td>
+<td>Signs session and content tokens.</td>
+</tr>
+<tr>
+<td><code>DB_HOST</code></td>
+<td><code>localhost</code></td>
+<td>MySQL host.</td>
+</tr>
+<tr>
+<td><code>DB_PORT</code></td>
+<td><code>3306</code></td>
+<td>MySQL port.</td>
+</tr>
+<tr>
+<td><code>DB_USER</code></td>
+<td><code>root</code></td>
+<td>MySQL user.</td>
+</tr>
+<tr>
+<td><code>DB_PASSWORD</code></td>
+<td><em>(empty)</em></td>
+<td>MySQL password.</td>
+</tr>
+<tr>
+<td><code>DB_NAME</code></td>
+<td><code>campus_portal</code></td>
+<td>Database name.</td>
+</tr>
+<tr>
+<td><code>DEMO_PASSWORD</code></td>
+<td><code>Campus123!</code></td>
+<td>Password for the fixed demo accounts.</td>
+</tr>
+</tbody></table>
+<h3>13.3 Running locally</h3>
+<pre><code class="language-sql">-- 1. Create the database
+CREATE DATABASE campus_portal CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+</code></pre>
+<pre><code class="language-sh"># 2. Configure
+cp .env.example .env        # then edit credentials + JWT_SECRET
+
+# 3. Install and run
+npm install
+npm run dev                 # API (:4000) + Vite (:5173) together
+</code></pre>
+<p>The first API start creates all tables and seeds the demo data. Open
+<a href="http://localhost:5173">http://localhost:5173</a> and sign in with <code>student@campus.test</code> / <code>Campus123!</code>
+(or any role&#39;s demo email).</p>
+<h3>13.4 Production build</h3>
+<pre><code class="language-sh">npm run build               # outputs the front-end bundle to dist/
+npm start                   # runs the API (serve dist/ behind a web server)
+</code></pre>
+<p>In production, set a strong <code>JWT_SECRET</code>, serve over HTTPS, lock down
+<code>CLIENT_ORIGIN</code>, and serve the built <code>dist/</code> from a static host or reverse proxy
+that also forwards <code>/api</code> to the API process.</p>
+<hr>
+<h2>14. Limitations &amp; Future Work</h2>
+<h3>14.1 Deliberate limitations of this MVP</h3>
+<ul>
+<li><strong>Simulated payments</strong> — invoices and payments are recorded, but no payment
+provider is integrated.</li>
+<li><strong>Print-to-PDF documents</strong> — Generation uses the browser print dialog; there is
+no server-side, cryptographically signed PDF pipeline.</li>
+<li><strong>Content tokens are JWTs</strong>, not public-key–signed credentials.</li>
+<li><strong>Sensitive case detail is not modelled</strong> — medical, counselling, guardian, and
+disciplinary queues intentionally store status only.</li>
+<li><strong>No offline sync</strong> for the attendance scanner or cashier.</li>
+<li><strong>Development defaults</strong> — <code>.env</code> secrets and HTTP are for local evaluation.</li>
+<li><strong>Registration rules cover progression, not the calendar</strong> — prerequisites
+(<code>prerequisites</code>), a per-term credit ceiling (24, overridable with
+<code>MAX_SEMESTER_CREDITS</code>) with an approved-overload override, capacity and
+clash checks are all enforced. There is still no academic-calendar entity, so
+the <strong>add/drop window and registration dates are not enforced</strong> (the Registrar
+records them as <code>registrar-services</code> work items instead).</li>
+</ul>
+<h3>14.2 Recommended future work</h3>
+<ul>
+<li>Institutional <strong>identity management / SSO</strong> and refresh-token rotation with
+server-side revocation.</li>
+<li><strong>Server-side PDF generation</strong> and digitally signed documents.</li>
+<li>Real <strong>payment-gateway</strong> integration and settlement/reconciliation.</li>
+<li><strong>Offline-first</strong> attendance and cashier clients with sync.</li>
+<li><strong>End-to-end and integration tests</strong> over the HTTP API (beyond the current
+configuration and academic-rule unit tests).</li>
+<li>Formal <strong>migrations/backups</strong>, data-retention and privacy controls, and an
+approval/signature policy for academic decisions.</li>
+<li>A dedicated, approved <strong>clinical/case-management</strong> design for medical,
+counselling, guardian, and disciplinary workflows.</li>
+<li>Per-office navigation polish and richer dashboards.</li>
+</ul>
+<hr>
+<h2>15. Conclusion</h2>
+<p>The Mizan-Tepi University Campus Portal is a working, full-stack campus-services
+application covering <strong>23 roles</strong> and <strong>26 office work queues</strong> over <strong>22
+database tables</strong> and <strong>62 API endpoints</strong>. It demonstrates the complete life
+cycle of a university&#39;s routine academic and administrative interactions:</p>
+<ul>
+<li><strong>Onboarding and admissions</strong> that end with real, activated accounts and
+digital IDs.</li>
+<li><strong>Core academics</strong> — registration with rule enforcement, timetable, grading,
+degree audit, and automatic scanner-based attendance.</li>
+<li><strong>Tangible outcomes</strong> — printable, QR-verifiable transcripts, enrollment
+letters, and certificates whose <strong>Official</strong> stamp unlocks when the matching
+request is completed.</li>
+<li><strong>Real routing</strong> — every student request reaches the office that owns it, and
+only that office can action it.</li>
+<li><strong>Oversight</strong> — holds, clearance, and a sensitive-action audit log.</li>
+</ul>
+<p>The design keeps role and permission rules in a single shared file
+(<code>shared/roles.js</code>) used by both tiers, validates and parameterises all input,
+and isolates multi-step writes in transactions. It is a coherent, demonstrable
+foundation that a team could extend into a production system by following the
+hardening steps in §14.</p>
+<hr>
+<h2>Appendix A — Demo Accounts</h2>
+<p>Every account&#39;s initial password is <code>Campus123!</code> (or <code>DEMO_PASSWORD</code>). The
+student login used throughout this document is <code>student@campus.test</code> /
+<code>Campus123!</code>.</p>
+<p>All 23 seeded accounts start <strong><code>onboarding_status = &#39;complete&#39;</code></strong>, so any of them
+can sign in and use their office immediately. To demonstrate the applicant
+journey, sign in and open <strong>Apply for admission</strong> (or submit the form as a new
+user) — the resulting account stays locked to Admissions until the Admissions
+Officer approves it.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Email</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Student</td>
+<td><code>student@campus.test</code></td>
+</tr>
+<tr>
+<td>Faculty / Instructor</td>
+<td><code>instructor@campus.test</code></td>
+</tr>
+<tr>
+<td>Department Head</td>
+<td><code>head@campus.test</code></td>
+</tr>
+<tr>
+<td>School / College Head (Dean)</td>
+<td><code>dean@campus.test</code></td>
+</tr>
+<tr>
+<td>Registrar</td>
+<td><code>registrar@campus.test</code></td>
+</tr>
+<tr>
+<td>Admissions Officer</td>
+<td><code>admissions@campus.test</code></td>
+</tr>
+<tr>
+<td>Academic Advisor / Counselor</td>
+<td><code>advisor@campus.test</code></td>
+</tr>
+<tr>
+<td>Finance Office / Bursar</td>
+<td><code>finance@campus.test</code></td>
+</tr>
+<tr>
+<td>Examination Office</td>
+<td><code>exams@campus.test</code></td>
+</tr>
+<tr>
+<td>Library</td>
+<td><code>library@campus.test</code></td>
+</tr>
+<tr>
+<td>Dormitory / Housing Office</td>
+<td><code>housing@campus.test</code></td>
+</tr>
+<tr>
+<td>Student Affairs / Discipline Office</td>
+<td><code>affairs@campus.test</code></td>
+</tr>
+<tr>
+<td>Campus Security</td>
+<td><code>security@campus.test</code></td>
+</tr>
+<tr>
+<td>Health Clinic</td>
+<td><code>clinic@campus.test</code></td>
+</tr>
+<tr>
+<td>Cafeteria / Services</td>
+<td><code>cafeteria@campus.test</code></td>
+</tr>
+<tr>
+<td>Laboratory / Property Office</td>
+<td><code>laboratory@campus.test</code></td>
+</tr>
+<tr>
+<td>IT Administrator</td>
+<td><code>it@campus.test</code></td>
+</tr>
+<tr>
+<td>HR Office</td>
+<td><code>hr@campus.test</code></td>
+</tr>
+<tr>
+<td>Research / Postgraduate Office</td>
+<td><code>research@campus.test</code></td>
+</tr>
+<tr>
+<td>Career Services / Alumni Office</td>
+<td><code>careers@campus.test</code></td>
+</tr>
+<tr>
+<td>Quality Assurance Office</td>
+<td><code>quality@campus.test</code></td>
+</tr>
+<tr>
+<td>University President / VP Academic</td>
+<td><code>executive@campus.test</code></td>
+</tr>
+<tr>
+<td>Parent / Guardian</td>
+<td><code>guardian@campus.test</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>All seeded accounts start <strong>complete</strong>, so every office is usable immediately.
+To walk the onboarding journey, open <strong>Apply for admission</strong>, complete and
+submit the form (which creates the applicant&#39;s own account), then sign in as
+<code>admissions@campus.test</code> and approve it to unlock the full role navigation.</p>
+</blockquote>
+<hr>
+<h2>Appendix B — File Inventory</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th align="right">Lines</th>
+<th>Role in the system</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>shared/roles.js</code></td>
+<td align="right">~518</td>
+<td>Roles, modules, permissions, request routing.</td>
+</tr>
+<tr>
+<td><code>shared/academic.js</code></td>
+<td align="right">~41</td>
+<td>Registration rules: prerequisites, credit ceiling, pass mark.</td>
+</tr>
+<tr>
+<td><code>server/db.js</code></td>
+<td align="right">~563</td>
+<td>Pool, 22-table schema, migrations, seed data, card sequencing.</td>
+</tr>
+<tr>
+<td><code>server/index.js</code></td>
+<td align="right">~2,465</td>
+<td>Express API: all 62 endpoints and business logic.</td>
+</tr>
+<tr>
+<td><code>src/App.jsx</code></td>
+<td align="right">~3,227</td>
+<td>App shell + all page components.</td>
+</tr>
+<tr>
+<td><code>src/styles.css</code></td>
+<td align="right">~908</td>
+<td>Theme, layout, components, print rules.</td>
+</tr>
+<tr>
+<td><code>src/api.js</code></td>
+<td align="right">~25</td>
+<td><code>fetch</code> wrapper with JWT + 401 handling.</td>
+</tr>
+<tr>
+<td><code>src/main.jsx</code></td>
+<td align="right">~9</td>
+<td>React root mount.</td>
+</tr>
+<tr>
+<td><code>test/roles.test.js</code></td>
+<td align="right">~103</td>
+<td>Role/module/routing tests.</td>
+</tr>
+<tr>
+<td><code>test/academic.test.js</code></td>
+<td align="right">~32</td>
+<td>Prerequisite and credit-ceiling rule tests.</td>
+</tr>
+<tr>
+<td><code>index.html</code></td>
+<td align="right">~14</td>
+<td>Vite HTML entry.</td>
+</tr>
+<tr>
+<td><code>vite.config.js</code></td>
+<td align="right">~8</td>
+<td>React plugin + <code>/api</code> proxy.</td>
+</tr>
+<tr>
+<td><code>package.json</code></td>
+<td align="right">~35</td>
+<td>Scripts, dependencies.</td>
+</tr>
+<tr>
+<td><code>.env.example</code></td>
+<td align="right">~9</td>
+<td>Environment template.</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td align="right">~166</td>
+<td>Quick-start and feature coverage.</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><code>dist/</code> (Vite build output) and <code>node_modules/</code> are generated and not part of
+the source.</p>
+</blockquote>
+<hr>
+<h2>Appendix C — Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Role</strong></td>
+<td>One of 23 campus identities; drives pages and permissions.</td>
+</tr>
+<tr>
+<td><strong>Module</strong></td>
+<td>A named work queue owned by one or more roles.</td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>A request/work-item type inside a module.</td>
+</tr>
+<tr>
+<td><strong>Work item</strong></td>
+<td>A row in <code>campus_workflows</code> (a request with a status).</td>
+</tr>
+<tr>
+<td><strong>Routed request</strong></td>
+<td>A student request forwarded to its owning office.</td>
+</tr>
+<tr>
+<td><strong>Owning office</strong></td>
+<td>The module a request category is routed to.</td>
+</tr>
+<tr>
+<td><strong>Official document</strong></td>
+<td>A transcript/letter/certificate stamped official.</td>
+</tr>
+<tr>
+<td><strong>Grace window</strong></td>
+<td><code>late_after_minutes</code> after the scheduled start before a scan is <em>late</em>.</td>
+</tr>
+<tr>
+<td><strong>Onboarding status</strong></td>
+<td><code>complete</code> / <code>incomplete</code>; gates non-Admissions roles.</td>
+</tr>
+<tr>
+<td><strong>Campus ID</strong></td>
+<td><code>MTU-STU-####</code> (students) / <code>MTU-STF-####</code> (staff) card with a QR token.</td>
+</tr>
+<tr>
+<td><strong>Hold</strong></td>
+<td>A <code>registration_holds</code> row that blocks course registration while active.</td>
+</tr>
+<tr>
+<td><strong>Clearance</strong></td>
+<td>Per-office (library/finance/dorm/lab/department) sign-off rows.</td>
+</tr>
+<tr>
+<td><strong>SPA</strong></td>
+<td>Single-page application (the React front end).</td>
+</tr>
+<tr>
+<td><strong>JWT</strong></td>
+<td>JSON Web Token used for sessions and QR verification.</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Appendix D — Full Request Routing Map</h2>
+<p>This appendix shows <strong>every request/work-item type, in the hub-and-spoke form,
+for every role</strong>.</p>
+<h3>D.1 How to read a hub</h3>
+<pre><code>  spoke IN  (creators) ──create──▶ ┌───────────────┐ ──read──▶ spoke OUT (readers)
+                                   │  HUB = module │
+                                   │ (owner roles) │
+                                   └───────┬───────┘
+                                           │ TYPES (categories)
+                                           ▼
+                                   hand-offs → other hubs
+</code></pre>
+<p>Every hub is a partition of the <code>campus_workflows</code> table:
+<strong>Owner</strong> = <code>managerRoles</code> (can update) · <strong>Creates</strong> = <code>creatorRoles</code>
+(can add items) · <strong>Reads</strong> = <code>readerRoles</code> (can list).</p>
+<blockquote>
+<p><strong>Important:</strong> only <strong><code>student-requests</code></strong> uses the automatic routing engine
+(<code>requestRouting</code>). Every other hub is a <strong>direct queue</strong>: its items are
+created in place by its own creator roles, and it &quot;receives&quot; work when another
+hub references the same <em>category</em> (see D.5).</p>
+</blockquote>
+<h3>D.2 The one real routing hub — <code>student-requests</code></h3>
+<pre><code>                              ┌──────────────────────────┐
+   student ──submit──▶        │     student-requests     │   owner:
+   (only creator)             │  Registrar + Advisor     │   registrar,
+                              └────────────┬─────────────┘   academic_advisor
+        ┌───────────────┬─────────────────┼───────────────┬──────────────┐
+        ▼               ▼                 ▼               ▼              ▼
+ school-approvals    housing        student-affairs   career-alumni   research
+    (Dean)          (Dormitory)     (St. Affairs)    (Career/Alumni)  (R&amp;P)
+  grade-appeal    housing, roommate  club-event       internship      thesis
+        └───── every other category stays in student-requests ─────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Request type</th>
+<th>Submitted by</th>
+<th>Routed to (owner hub)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>transcript</code></td>
+<td>student</td>
+<td><code>student-requests</code> (Registrar + Advisor)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>enrollment-letter</code></td>
+<td>student</td>
+<td><code>student-requests</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>certificate</code></td>
+<td>student</td>
+<td><code>student-requests</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>grade-appeal</code></td>
+<td>student</td>
+<td><strong><code>school-approvals</code></strong> (Dean)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>overload</code></td>
+<td>student</td>
+<td><code>student-requests</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>withdrawal</code></td>
+<td>student</td>
+<td><code>student-requests</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>substitution</code></td>
+<td>student</td>
+<td><code>student-requests</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>housing</code></td>
+<td>student</td>
+<td><strong><code>housing</code></strong> (Dormitory)</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>roommate</code></td>
+<td>student</td>
+<td><strong><code>housing</code></strong> (Dormitory)</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>club-event</code></td>
+<td>student</td>
+<td><strong><code>student-affairs</code></strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>volunteer-hours</code></td>
+<td>student</td>
+<td><code>student-requests</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>internship</code></td>
+<td>student</td>
+<td><strong><code>career-alumni</code></strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>thesis</code></td>
+<td>student</td>
+<td><strong><code>research</code></strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>graduation</code></td>
+<td>student</td>
+<td><code>student-requests</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>clearance-apply</code></td>
+<td>student</td>
+<td><code>student-requests</code> <strong>+ writes 5 <code>clearances</code> rows</strong></td>
+</tr>
+</tbody></table>
+<h3>D.3 Hub directory — all 26 hubs</h3>
+<h4>Academic core</h4>
+<p><strong>1. <code>teaching-services</code></strong> — <em>Teaching services</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> instructor · <strong>Reads:</strong> instructor <em>(restricted)</em></li>
+<li><strong>Types (14):</strong> syllabus · course-material · messaging · office-hours ·
+at-risk · thesis-advising · workload · leave · substitute · grade-reminder ·
+research-profile · question-bank · invigilation · assessments</li>
+<li><strong>Hand-offs:</strong> <code>workload</code>→department-planning; <code>leave</code>→human-resources;
+<code>invigilation</code>/<code>grade-reminder</code>/<code>assessments</code>→examinations;
+<code>thesis-advising</code>→research; <code>research-profile</code>→research.</li>
+</ul>
+<p><strong>2. <code>department-planning</code></strong> — <em>Department planning</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> department_head · <strong>Reads:</strong> department_head <em>(restricted)</em></li>
+<li><strong>Types (9):</strong> course-offering · workload · grade-moderation · curriculum ·
+student-approval · budget · staff-review · recruitment · thesis-assignment</li>
+<li><strong>Hand-offs:</strong> <code>curriculum</code>→school-approvals; <code>recruitment</code>/<code>staff-review</code>→human-resources + school-approvals.</li>
+</ul>
+<p><strong>3. <code>school-approvals</code></strong> — <em>School approvals</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> dean · <strong>Reads:</strong> dean <em>(restricted)</em></li>
+<li><strong>Types (12):</strong> program · curriculum · timetable · grade-change · dismissal ·
+readmission · graduation · school-kpi · accreditation · staffing · grant ·
+disciplinary-appeal</li>
+<li><strong>Receives:</strong> student <code>grade-appeal</code> (routed from the student hub).</li>
+<li><strong>Hand-offs:</strong> <code>grade-change</code>→audit-review; <code>accreditation</code>→quality-assurance;
+<code>graduation</code>→registrar-services + student-requests; <code>staffing</code>→human-resources;
+<code>disciplinary-appeal</code>→student-affairs.</li>
+</ul>
+<p><strong>4. <code>registrar-services</code></strong> — <em>Registrar services</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> registrar · <strong>Reads:</strong> registrar, <strong>dean, university_executive</strong> <em>(not restricted)</em></li>
+<li><strong>Types (14):</strong> admissions-record · enrollment · transcript-issue ·
+academic-calendar · promotion · registration-window · document-qr ·
+credit-transfer · duplicate-review · withdrawal-readmission ·
+graduation-checklist · diploma · grade-audit · alumni-handover</li>
+<li><strong>Hand-offs:</strong> <code>admissions-record</code>←admissions; <code>graduation-checklist</code>←school-approvals;
+<code>transcript-issue</code>/<code>document-qr</code>←student-requests.</li>
+</ul>
+<p><strong>5. <code>examinations</code></strong> — <em>Examination operations</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> examination_office · <strong>Reads:</strong> examination_office <em>(restricted)</em></li>
+<li><strong>Types (7):</strong> exam-timetable · rooms-seating · invigilation · eligibility ·
+result-publication · resit · malpractice</li>
+<li><strong>Hand-offs:</strong> <code>invigilation</code>←teaching-services; <code>timetable</code>←school-approvals; <code>result-publication</code>→registrar-services.</li>
+</ul>
+<p><strong>6. <code>advising</code></strong> — <em>Advising &amp; counseling</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> academic_advisor · <strong>Reads:</strong> academic_advisor <em>(restricted)</em></li>
+<li><strong>Types (4):</strong> meeting · course-plan · probation · welfare-referral</li>
+<li><strong>Hand-offs:</strong> <code>welfare-referral</code>→student-affairs (<code>counseling-referral</code>); <code>probation</code>↔academic records.</li>
+</ul>
+<h4>Admissions &amp; the student hub</h4>
+<p><strong>7. <code>admissions</code></strong> — <em>Admissions operations</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> admissions_officer · <strong>Reads:</strong> admissions_officer <em>(restricted)</em></li>
+<li><strong>Types (8):</strong> application · documents · entrance-exam · merit · offer ·
+waitlist · scholarship-quota · orientation</li>
+<li><strong>Hand-offs:</strong> approved <code>application</code> → creates the account, ID, and
+<code>registrar-services</code> <code>admissions-record</code>; <code>scholarship-quota</code>→finance-operations.</li>
+</ul>
+<p><strong>8. <code>student-requests</code></strong> — <em>Student requests</em> (the routing hub, see D.2)</p>
+<ul>
+<li><strong>Owner:</strong> registrar, academic_advisor · <strong>Creates:</strong> student · <strong>Reads:</strong> student, registrar, academic_advisor <em>(restricted)</em></li>
+<li><strong>Types (15):</strong> transcript · enrollment-letter · certificate · grade-appeal ·
+overload · withdrawal · substitution · housing · roommate · club-event ·
+volunteer-hours · internship · thesis · graduation · clearance-apply</li>
+</ul>
+<p><strong>9. <code>medical-leave</code></strong> — <em>Medical leave workflow</em></p>
+<ul>
+<li><strong>Owner:</strong> health_clinic · <strong>Creates:</strong> student · <strong>Reads:</strong> student, health_clinic <em>(restricted, noDetails)</em></li>
+<li><strong>Types (1):</strong> leave-certificate</li>
+<li><strong>Hand-offs:</strong> <code>leave-certificate</code>↔clinic-operations (<code>medical-leave</code>).</li>
+</ul>
+<h4>Student life &amp; welfare</h4>
+<p><strong>10. <code>student-affairs</code></strong> — <em>Student affairs</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> student_affairs · <strong>Reads:</strong> student_affairs <em>(restricted)</em></li>
+<li><strong>Types (7):</strong> club-event · discipline · hearing · counseling-referral ·
+special-needs · complaint · lost-found</li>
+<li><strong>Receives:</strong> student <code>club-event</code> (routed). <strong>Hand-offs:</strong> <code>counseling-referral</code>←advising; <code>discipline</code>↔school-approvals (<code>disciplinary-appeal</code>).</li>
+</ul>
+<p><strong>11. <code>clinic-operations</code></strong> — <em>Clinic operations</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> health_clinic · <strong>Reads:</strong> health_clinic <em>(restricted, noDetails)</em></li>
+<li><strong>Types (4):</strong> appointment · prescription · medical-leave · vaccination</li>
+<li><strong>Hand-offs:</strong> <code>medical-leave</code>↔medical-leave hub.</li>
+</ul>
+<p><strong>12. <code>cafeteria</code></strong> — <em>Cafeteria services</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> cafeteria_services · <strong>Reads:</strong> cafeteria_services <em>(restricted)</em></li>
+<li><strong>Types (3):</strong> meal-plan · sponsored-meals · meal-count</li>
+<li><strong>Hand-offs:</strong> <code>sponsored-meals</code>←student support; <code>meal-plan</code> fees↔finance-operations.</li>
+</ul>
+<p><strong>13. <code>campus-security</code></strong> — <em>Campus security</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> campus_security · <strong>Reads:</strong> campus_security <em>(restricted)</em></li>
+<li><strong>Types (5):</strong> entry-log · visitor · vehicle-pass · incident · exam-access</li>
+<li><strong>Hand-offs:</strong> <code>exam-access</code>↔examinations; <code>entry-log</code> from QR ID scans.</li>
+</ul>
+<p><strong>14. <code>housing</code></strong> — <em>Housing operations</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> dormitory · <strong>Reads:</strong> dormitory <em>(restricted, studentScoped)</em></li>
+<li><strong>Types (8):</strong> room-allocation · roommate · swap · check-in-out · inventory ·
+maintenance · visitor-curfew · dorm-fee</li>
+<li><strong>Receives:</strong> student <code>housing</code> + <code>roommate</code> (routed). <strong>Hand-offs:</strong> <code>dorm-fee</code>→finance-operations.</li>
+</ul>
+<h4>Facilities &amp; resources</h4>
+<p><strong>15. <code>library-services</code></strong> — <em>Library services</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> library · <strong>Reads:</strong> library <em>(restricted, studentScoped)</em></li>
+<li><strong>Types (7):</strong> catalog · circulation · fine · reservation · digital-access ·
+thesis-repository · clearance</li>
+<li><strong>Hand-offs:</strong> <code>clearance</code>↔<code>clearances</code> table (library row); <code>fine</code>→finance-operations; <code>thesis-repository</code>←research.</li>
+</ul>
+<p><strong>16. <code>laboratory-property</code></strong> — <em>Laboratory &amp; property</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> laboratory_property · <strong>Reads:</strong> laboratory_property, <strong>dean, university_executive</strong> <em>(not restricted)</em></li>
+<li><strong>Types (6):</strong> lab-booking · equipment-checkout · asset-inventory ·
+maintenance · safety-training · lab-clearance</li>
+<li><strong>Hand-offs:</strong> <code>lab-clearance</code>↔<code>clearances</code> table (laboratory row).</li>
+</ul>
+<h4>Finance</h4>
+<p><strong>17. <code>finance-operations</code></strong> — <em>Finance operations</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> finance · <strong>Reads:</strong> finance <em>(restricted)</em></li>
+<li><strong>Types (8):</strong> scholarship · installment · loan · refund · penalty ·
+reconciliation · clearance · cashier-close</li>
+<li><strong>Hand-offs:</strong> <code>clearance</code>↔<code>clearances</code> table (finance row); <code>scholarship</code>←admissions; <code>fine</code>/<code>dorm-fee</code>←library/housing.</li>
+</ul>
+<p><strong>18. <code>campus-holds</code></strong> — <em>Registration &amp; document holds</em>  ⚠️ <em>API-only (not in any nav)</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> registrar, finance, library, student_affairs · <strong>Reads:</strong> same <em>(restricted, studentScoped)</em></li>
+<li><strong>Types (5):</strong> financial · library · disciplinary · academic · housing</li>
+<li><strong>Relationship to <code>registration_holds</code>:</strong> the user-facing Holds page
+(<code>/api/holds</code>) uses the <code>registration_holds</code> table; this module is the
+queue-shaped counterpart.</li>
+</ul>
+<h4>People &amp; IT</h4>
+<p><strong>19. <code>human-resources</code></strong> — <em>Human resources</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> hr_office · <strong>Reads:</strong> hr_office <em>(restricted)</em></li>
+<li><strong>Types (8):</strong> staff-record · contract · leave · attendance · recruitment ·
+promotion · training · performance</li>
+<li><strong>Hand-offs:</strong> <code>leave</code>←teaching-services; <code>recruitment</code>←school-approvals + department-planning.</li>
+</ul>
+<p><strong>20. <code>it-services</code></strong> — <em>IT services</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> it_administrator · <strong>Reads:</strong> it_administrator <em>(restricted)</em></li>
+<li><strong>Types (6):</strong> account · password-reset · wifi-access · backup ·
+system-health · email-lms</li>
+<li><strong>Hand-offs:</strong> <code>account</code> supports all roles; <code>password-reset</code>↔profile.</li>
+</ul>
+<h4>Research &amp; careers</h4>
+<p><strong>21. <code>research</code></strong> — <em>Research &amp; postgraduate</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> research_postgraduate · <strong>Reads:</strong> research_postgraduate <em>(restricted, studentScoped)</em></li>
+<li><strong>Types (6):</strong> proposal · supervisor · defense · plagiarism · funding · publication</li>
+<li><strong>Receives:</strong> student <code>thesis</code> (routed). <strong>Hand-offs:</strong> <code>supervisor</code>/<code>defense</code>←teaching-services (<code>thesis-advising</code>) + department-planning (<code>thesis-assignment</code>); <code>publication</code>↔teaching-services (<code>research-profile</code>); <code>funding</code>↔school-approvals (<code>grant</code>).</li>
+</ul>
+<p><strong>22. <code>career-alumni</code></strong> — <em>Career &amp; alumni services</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> career_alumni · <strong>Reads:</strong> career_alumni <em>(restricted, studentScoped)</em></li>
+<li><strong>Types (6):</strong> internship · employer · job-posting · cv · tracer-survey · alumni-event</li>
+<li><strong>Receives:</strong> student <code>internship</code> (routed). <strong>Hand-offs:</strong> <code>tracer-survey</code>←registrar-services (<code>alumni-handover</code>).</li>
+</ul>
+<h4>Quality &amp; governance</h4>
+<p><strong>23. <code>quality-assurance</code></strong> — <em>Quality assurance</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> quality_assurance · <strong>Reads:</strong> quality_assurance <em>(restricted)</em></li>
+<li><strong>Types (4):</strong> course-evaluation · accreditation · internal-audit · compliance</li>
+<li><strong>Hand-offs:</strong> <code>accreditation</code>←school-approvals; <code>course-evaluation</code>←student evaluations.</li>
+</ul>
+<p><strong>24. <code>executive-governance</code></strong> — <em>Executive governance</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> university_executive · <strong>Reads:</strong> university_executive <em>(restricted)</em></li>
+<li><strong>Types (5):</strong> university-kpi · policy · senate-decision · committee-minutes · university-approval</li>
+<li><strong>Hand-offs:</strong> receives escalated items from school-approvals / quality-assurance.</li>
+</ul>
+<p><strong>25. <code>audit-review</code></strong> — <em>Audit &amp; compliance log</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> registrar, it_administrator, university_executive · <strong>Reads:</strong> same <em>(restricted)</em></li>
+<li><strong>Types (6):</strong> grade-change · payment · clearance · hold · account · policy</li>
+<li><strong>Relationship to <code>audit_logs</code>:</strong> backed by the audit spine (every module&#39;s
+<code>writeAudit</code> calls); the Audit-log page reads <code>GET /api/audit-logs</code>.</li>
+</ul>
+<h4>Guardian</h4>
+<p><strong>26. <code>guardian-summary</code></strong> — <em>Linked student summary</em>  ⚠️ <em>Virtual (dedicated page)</em></p>
+<ul>
+<li><strong>Owner/Creates:</strong> <em>(none)</em> · <strong>Reads:</strong> parent_guardian <em>(restricted)</em></li>
+<li><strong>Types (3):</strong> consent-event · consent-medical · discipline-notice</li>
+<li><strong>Relationship:</strong> rendered by <code>GuardianPage</code> (<code>/api/guardian/student</code>), not by
+the generic workspace; the workspace routes reject it.</li>
+</ul>
+<h3>D.4 Role → hub map (all 23 roles)</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Owns (hub)</th>
+<th>Contributes to (spoke-in)</th>
+<th>Can read (spoke-out)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>student</td>
+<td>—</td>
+<td>student-requests, medical-leave</td>
+<td>student-requests, medical-leave</td>
+</tr>
+<tr>
+<td>instructor</td>
+<td>teaching-services</td>
+<td>teaching-services</td>
+<td>teaching-services</td>
+</tr>
+<tr>
+<td>department_head</td>
+<td>department-planning</td>
+<td>department-planning</td>
+<td>department-planning</td>
+</tr>
+<tr>
+<td>dean</td>
+<td>school-approvals</td>
+<td>school-approvals</td>
+<td>school-approvals, <strong>registrar-services</strong>, <strong>laboratory-property</strong></td>
+</tr>
+<tr>
+<td>registrar</td>
+<td>registrar-services, audit-review, student-requests, campus-holds</td>
+<td>registrar-services, audit-review, campus-holds</td>
+<td>registrar-services, audit-review, student-requests, campus-holds</td>
+</tr>
+<tr>
+<td>admissions_officer</td>
+<td>admissions</td>
+<td>admissions</td>
+<td>admissions</td>
+</tr>
+<tr>
+<td>academic_advisor</td>
+<td>advising, student-requests</td>
+<td>advising</td>
+<td>advising, student-requests</td>
+</tr>
+<tr>
+<td>finance</td>
+<td>finance-operations, campus-holds</td>
+<td>finance-operations, campus-holds</td>
+<td>finance-operations, campus-holds</td>
+</tr>
+<tr>
+<td>examination_office</td>
+<td>examinations</td>
+<td>examinations</td>
+<td>examinations</td>
+</tr>
+<tr>
+<td>library</td>
+<td>library-services, campus-holds</td>
+<td>library-services, campus-holds</td>
+<td>library-services, campus-holds</td>
+</tr>
+<tr>
+<td>dormitory</td>
+<td>housing</td>
+<td>housing</td>
+<td>housing</td>
+</tr>
+<tr>
+<td>student_affairs</td>
+<td>student-affairs, campus-holds</td>
+<td>student-affairs, campus-holds</td>
+<td>student-affairs, campus-holds</td>
+</tr>
+<tr>
+<td>campus_security</td>
+<td>campus-security</td>
+<td>campus-security</td>
+<td>campus-security</td>
+</tr>
+<tr>
+<td>health_clinic</td>
+<td>medical-leave, clinic-operations</td>
+<td>clinic-operations</td>
+<td>medical-leave, clinic-operations</td>
+</tr>
+<tr>
+<td>cafeteria_services</td>
+<td>cafeteria</td>
+<td>cafeteria</td>
+<td>cafeteria</td>
+</tr>
+<tr>
+<td>laboratory_property</td>
+<td>laboratory-property</td>
+<td>laboratory-property</td>
+<td>laboratory-property</td>
+</tr>
+<tr>
+<td>it_administrator</td>
+<td>it-services, audit-review</td>
+<td>it-services, audit-review</td>
+<td>it-services, audit-review</td>
+</tr>
+<tr>
+<td>hr_office</td>
+<td>human-resources</td>
+<td>human-resources</td>
+<td>human-resources</td>
+</tr>
+<tr>
+<td>research_postgraduate</td>
+<td>research</td>
+<td>research</td>
+<td>research</td>
+</tr>
+<tr>
+<td>career_alumni</td>
+<td>career-alumni</td>
+<td>career-alumni</td>
+<td>career-alumni</td>
+</tr>
+<tr>
+<td>quality_assurance</td>
+<td>quality-assurance</td>
+<td>quality-assurance</td>
+<td>quality-assurance</td>
+</tr>
+<tr>
+<td>university_executive</td>
+<td>executive-governance, audit-review</td>
+<td>executive-governance, audit-review</td>
+<td>executive-governance, audit-review, <strong>registrar-services</strong>, <strong>laboratory-property</strong></td>
+</tr>
+<tr>
+<td>parent_guardian</td>
+<td>—</td>
+<td>—</td>
+<td>guardian-summary</td>
+</tr>
+</tbody></table>
+<p><em>(Bold = access granted by the leadership edge on non-restricted modules, not by
+ownership.)</em></p>
+<h3>D.5 Cross-hub hand-off index (shared category keys)</h3>
+<table>
+<thead>
+<tr>
+<th>Shared category</th>
+<th>Hubs that share it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>curriculum</code></td>
+<td>department-planning → school-approvals</td>
+</tr>
+<tr>
+<td><code>grade-change</code></td>
+<td>school-approvals → audit-review</td>
+</tr>
+<tr>
+<td><code>graduation</code></td>
+<td>student-requests · school-approvals · registrar-services</td>
+</tr>
+<tr>
+<td><code>accreditation</code></td>
+<td>school-approvals · quality-assurance</td>
+</tr>
+<tr>
+<td><code>recruitment</code> / <code>staffing</code> / <code>staff-review</code></td>
+<td>department-planning · school-approvals · human-resources</td>
+</tr>
+<tr>
+<td><code>leave</code></td>
+<td>teaching-services · human-resources</td>
+</tr>
+<tr>
+<td><code>clearance</code></td>
+<td>finance-operations · library-services · laboratory-property · the <code>clearances</code> table</td>
+</tr>
+<tr>
+<td><code>club-event</code></td>
+<td>student-requests → student-affairs</td>
+</tr>
+<tr>
+<td><code>roommate</code></td>
+<td>student-requests → housing</td>
+</tr>
+<tr>
+<td><code>housing</code></td>
+<td>student-requests → housing</td>
+</tr>
+<tr>
+<td><code>thesis</code></td>
+<td>student-requests → research · teaching-services (thesis-advising) · library-services (thesis-repository)</td>
+</tr>
+<tr>
+<td><code>internship</code></td>
+<td>student-requests → career-alumni</td>
+</tr>
+<tr>
+<td><code>workload</code></td>
+<td>teaching-services · department-planning</td>
+</tr>
+<tr>
+<td><code>invigilation</code></td>
+<td>teaching-services · examinations</td>
+</tr>
+<tr>
+<td><code>research-profile</code> / <code>publication</code></td>
+<td>teaching-services · research</td>
+</tr>
+<tr>
+<td><code>medical-leave</code></td>
+<td>medical-leave hub · clinic-operations</td>
+</tr>
+<tr>
+<td><code>counseling-referral</code> / <code>welfare-referral</code></td>
+<td>advising · student-affairs</td>
+</tr>
+<tr>
+<td><code>discipline</code> / <code>disciplinary-appeal</code></td>
+<td>student-affairs · school-approvals</td>
+</tr>
+<tr>
+<td><code>scholarship</code> / <code>scholarship-quota</code></td>
+<td>finance-operations · admissions</td>
+</tr>
+<tr>
+<td><code>dorm-fee</code> / <code>fine</code></td>
+<td>housing · library-services → finance-operations</td>
+</tr>
+<tr>
+<td><code>account</code></td>
+<td>it-services · audit-review</td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td>executive-governance · audit-review</td>
+</tr>
+<tr>
+<td><code>course-evaluation</code></td>
+<td>quality-assurance · (student evaluations)</td>
+</tr>
+</tbody></table>
+<h3>D.6 The three special-case hubs (recap)</h3>
+<table>
+<thead>
+<tr>
+<th>Hub</th>
+<th>Why it is special</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>student-requests</code></td>
+<td>The only <strong>automatic routing</strong> hub (categories forwarded to owners).</td>
+</tr>
+<tr>
+<td><code>guardian-summary</code></td>
+<td><strong>Virtual</strong> — rendered by a dedicated page; workspace routes reject it.</td>
+</tr>
+<tr>
+<td><code>campus-holds</code></td>
+<td><strong>Unassigned</strong> — defined and API-accessible, but no role&#39;s navigation links to it.</td>
+</tr>
+<tr>
+<td><code>audit-review</code></td>
+<td>Backed by the <strong>audit spine</strong> (<code>audit_logs</code>), not by queue action forms.</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Appendix E — Arrow Flows: Submit → Queue → Receiver</h2>
+<p>Every one of the 26 office work-queues, drawn as arrows:
+<strong>who submits ──(request types)──▶ [queue] ──▶ who handles · who can see · where it hands off.</strong></p>
+<p>Legend: <code>──▶</code> submit/create · <code>[ ]</code> the queue (table partition) ·
+<code>handles:</code> = owner roles (can update) · <code>sees:</code> = reader roles (can list) ·
+<code>↳</code> = cross-queue hand-off.</p>
+<h3>Academic core</h3>
+<p><strong>1) <code>teaching-services</code></strong></p>
+<pre><code class="language-text">instructor ──( syllabus · course-material · messaging · office-hours · at-risk ·
+               thesis-advising · workload · leave · substitute · grade-reminder ·
+               research-profile · question-bank · invigilation · assessments )──▶
+     ┌───────────────────────┐
+     │   teaching-services   │   handles: instructor    sees: instructor
+     └───────────────────────┘
+↳ workload→department-planning · leave→human-resources ·
+  invigilation/grade-reminder/assessments→examinations · thesis-advising→research
+</code></pre>
+<p><strong>2) <code>department-planning</code></strong></p>
+<pre><code class="language-text">department_head ──( course-offering · workload · grade-moderation · curriculum ·
+                    student-approval · budget · staff-review · recruitment ·
+                    thesis-assignment )──▶
+     ┌───────────────────────┐
+     │  department-planning  │   handles: department_head    sees: department_head
+     └───────────────────────┘
+↳ curriculum→school-approvals · recruitment/staff-review→human-resources + school-approvals
+</code></pre>
+<p><strong>3) <code>school-approvals</code></strong></p>
+<pre><code class="language-text">dean       ──( program · curriculum · timetable · grade-change · dismissal · readmission ·
+                graduation · school-kpi · accreditation · staffing · grant ·
+                disciplinary-appeal )──▶
+student ─────( grade-appeal )─────────────▶   (ROUTED from student-requests)
+     ┌───────────────────────┐
+     │    school-approvals   │   handles: dean    sees: dean
+     └───────────────────────┘
+↳ grade-change→audit-review · accreditation→quality-assurance ·
+  graduation→registrar-services + student-requests · staffing→human-resources ·
+  disciplinary-appeal→student-affairs
+</code></pre>
+<p><strong>4) <code>registrar-services</code></strong></p>
+<pre><code class="language-text">registrar  ──( admissions-record · enrollment · transcript-issue · academic-calendar ·
+                promotion · registration-window · document-qr · credit-transfer ·
+                duplicate-review · withdrawal-readmission · graduation-checklist ·
+                diploma · grade-audit · alumni-handover )──▶
+     ┌───────────────────────┐
+     │   registrar-services  │   handles: registrar
+     └───────────────────────┘   sees: registrar, dean, university_executive  (NOT restricted)
+↳ receives: transcript-issue/document-qr (student-requests) ·
+  admissions-record (admissions) · graduation-checklist (school-approvals)
+</code></pre>
+<p><strong>5) <code>examinations</code></strong></p>
+<pre><code class="language-text">examination_office ──( exam-timetable · rooms-seating · invigilation · eligibility ·
+                        result-publication · resit · malpractice )──▶
+     ┌───────────────────────┐
+     │     examinations      │   handles: examination_office    sees: examination_office
+     └───────────────────────┘
+↳ receives: invigilation (teaching-services) · timetable (school-approvals)
+</code></pre>
+<p><strong>6) <code>advising</code></strong></p>
+<pre><code class="language-text">academic_advisor ──( meeting · course-plan · probation · welfare-referral )──▶
+     ┌───────────────────────┐
+     │        advising       │   handles: academic_advisor    sees: academic_advisor
+     └───────────────────────┘
+↳ welfare-referral→student-affairs (counseling-referral)
+</code></pre>
+<h3>Admissions &amp; the student hub</h3>
+<p><strong>7) <code>admissions</code></strong></p>
+<pre><code class="language-text">admissions_officer ──( application · documents · entrance-exam · merit · offer ·
+                        waitlist · scholarship-quota · orientation )──▶
+     ┌───────────────────────┐
+     │       admissions      │   handles: admissions_officer    sees: admissions_officer
+     └───────────────────────┘
+↳ approved application ──▶ creates login + student ID ──▶ registrar-services (admissions-record)
+  scholarship-quota→finance-operations
+</code></pre>
+<p><strong>8) <code>student-requests</code></strong>  (the ONLY routing hub)</p>
+<pre><code class="language-text">student ──( transcript · enrollment-letter · certificate · overload · withdrawal ·
+            substitution · volunteer-hours · graduation · clearance-apply )──▶
+     ┌────────────────────────────┐
+     │      student-requests      │   handles: registrar, academic_advisor
+     └──────────────┬─────────────┘   sees: student, registrar, academic_advisor
+                    │  category routed by requestRouting
+   ┌────────────────┼────────────────┬──────────────┬─────────────┐
+   ▼                ▼                ▼              ▼             ▼
+grade-appeal    housing /        club-event    internship     thesis
+   │            roommate            │              │             │
+   ▼                ▼                ▼              ▼             ▼
+school-approvals  housing      student-affairs  career-alumni  research
+ (Dean)         (Dormitory)     (St. Affairs)  (Career/Alumni) (R&amp;P)
+
+clearance-apply ──▶ writes 5 rows into `clearances` (library · finance · dormitory ·
+                    laboratory · department), each cleared by that office
+</code></pre>
+<p><strong>9) <code>medical-leave</code></strong></p>
+<pre><code class="language-text">student ──( leave-certificate )──▶
+     ┌───────────────────────┐
+     │     medical-leave     │   handles: health_clinic    sees: student, health_clinic
+     └───────────────────────┘
+↳ mirrors clinic-operations `medical-leave`
+</code></pre>
+<h3>Student life &amp; welfare</h3>
+<p><strong>10) <code>student-affairs</code></strong></p>
+<pre><code class="language-text">student_affairs ──( discipline · hearing · counseling-referral · special-needs ·
+                     complaint · lost-found )──▶
+student ─────────( club-event )───────────────▶  (ROUTED)
+advising ────────( welfare-referral )─────────▶  (hand-off)
+     ┌───────────────────────┐
+     │    student-affairs    │   handles: student_affairs    sees: student_affairs
+     └───────────────────────┘
+↳ discipline ↔ school-approvals (disciplinary-appeal)
+</code></pre>
+<p><strong>11) <code>clinic-operations</code></strong></p>
+<pre><code class="language-text">health_clinic ──( appointment · prescription · medical-leave · vaccination )──▶
+     ┌───────────────────────┐
+     │   clinic-operations   │   handles: health_clinic    sees: health_clinic
+     └───────────────────────┘
+</code></pre>
+<p><strong>12) <code>cafeteria</code></strong></p>
+<pre><code class="language-text">cafeteria_services ──( meal-plan · sponsored-meals · meal-count )──▶
+     ┌───────────────────────┐
+     │       cafeteria       │   handles: cafeteria_services    sees: cafeteria_services
+     └───────────────────────┘
+↳ meal-plan/sponsored-meals fees ↔ finance-operations
+</code></pre>
+<p><strong>13) <code>campus-security</code></strong></p>
+<pre><code class="language-text">campus_security ──( entry-log · visitor · vehicle-pass · incident · exam-access )──▶
+     ┌───────────────────────┐
+     │    campus-security    │   handles: campus_security    sees: campus_security
+     └───────────────────────┘
+↳ exam-access ↔ examinations · entry-log populated by QR ID scans
+</code></pre>
+<p><strong>14) <code>housing</code></strong></p>
+<pre><code class="language-text">dormitory ──( room-allocation · swap · check-in-out · inventory · maintenance ·
+               visitor-curfew · dorm-fee )──▶
+student ───( housing · roommate )───────────▶  (ROUTED)
+     ┌───────────────────────┐
+     │        housing        │   handles: dormitory    sees: dormitory
+     └───────────────────────┘
+↳ dorm-fee→finance-operations
+</code></pre>
+<h3>Facilities &amp; resources</h3>
+<p><strong>15) <code>library-services</code></strong></p>
+<pre><code class="language-text">library ──( catalog · circulation · fine · reservation · digital-access ·
+             thesis-repository · clearance )──▶
+     ┌───────────────────────┐
+     │   library-services    │   handles: library    sees: library
+     └───────────────────────┘
+↳ clearance↔`clearances` (library row) · fine→finance-operations
+</code></pre>
+<p><strong>16) <code>laboratory-property</code></strong></p>
+<pre><code class="language-text">laboratory_property ──( lab-booking · equipment-checkout · asset-inventory ·
+                         maintenance · safety-training · lab-clearance )──▶
+     ┌───────────────────────┐
+     │  laboratory-property  │   handles: laboratory_property
+     └───────────────────────┘   sees: laboratory_property, dean, university_executive  (NOT restricted)
+↳ lab-clearance ↔ `clearances` (laboratory row)
+</code></pre>
+<h3>Finance</h3>
+<p><strong>17) <code>finance-operations</code></strong></p>
+<pre><code class="language-text">finance ──( scholarship · installment · loan · refund · penalty · reconciliation ·
+             clearance · cashier-close )──▶
+     ┌───────────────────────┐
+     │  finance-operations   │   handles: finance    sees: finance
+     └───────────────────────┘
+↳ clearance↔`clearances` (finance row) · scholarship←admissions ·
+  fine←library-services · dorm-fee←housing
+</code></pre>
+<p><strong>18) <code>campus-holds</code></strong>  ⚠️ defined but linked to no role navigation</p>
+<pre><code class="language-text">registrar ────────┐
+finance ──────────┤──( financial · library · disciplinary · academic · housing )──▶
+library ──────────┤
+student_affairs ──┘
+     ┌───────────────────────┐
+     │     campus-holds      │   handles: registrar, finance, library, student_affairs
+     └───────────────────────┘   sees: same  (API-only; user Holds page uses `registration_holds`)
+</code></pre>
+<h3>People &amp; IT</h3>
+<p><strong>19) <code>human-resources</code></strong></p>
+<pre><code class="language-text">hr_office ──( staff-record · contract · leave · attendance · recruitment ·
+               promotion · training · performance )──▶
+     ┌───────────────────────┐
+     │    human-resources    │   handles: hr_office    sees: hr_office
+     └───────────────────────┘
+↳ leave←teaching-services · recruitment←school-approvals + department-planning
+</code></pre>
+<p><strong>20) <code>it-services</code></strong></p>
+<pre><code class="language-text">it_administrator ──( account · password-reset · wifi-access · backup ·
+                      system-health · email-lms )──▶
+     ┌───────────────────────┐
+     │      it-services      │   handles: it_administrator    sees: it_administrator
+     └───────────────────────┘
+</code></pre>
+<h3>Research &amp; careers</h3>
+<p><strong>21) <code>research</code></strong></p>
+<pre><code class="language-text">research_postgraduate ──( proposal · supervisor · defense · plagiarism · funding ·
+                           publication )──▶
+student ───────────────( thesis )──────────▶  (ROUTED)
+     ┌───────────────────────┐
+     │        research       │   handles: research_postgraduate    sees: research_postgraduate
+     └───────────────────────┘
+↳ supervisor/defense←teaching-services + department-planning · funding↔school-approvals
+</code></pre>
+<p><strong>22) <code>career-alumni</code></strong></p>
+<pre><code class="language-text">career_alumni ──( employer · job-posting · cv · tracer-survey · alumni-event )──▶
+student ───────( internship )──────────────────────────────────────────────────▶  (ROUTED)
+     ┌───────────────────────┐
+     │     career-alumni     │   handles: career_alumni    sees: career_alumni
+     └───────────────────────┘
+↳ tracer-survey←registrar-services (alumni-handover)
+</code></pre>
+<h3>Quality &amp; governance</h3>
+<p><strong>23) <code>quality-assurance</code></strong></p>
+<pre><code class="language-text">quality_assurance ──( course-evaluation · accreditation · internal-audit · compliance )──▶
+     ┌───────────────────────┐
+     │   quality-assurance   │   handles: quality_assurance    sees: quality_assurance
+     └───────────────────────┘
+↳ accreditation←school-approvals
+</code></pre>
+<p><strong>24) <code>executive-governance</code></strong></p>
+<pre><code class="language-text">university_executive ──( university-kpi · policy · senate-decision · committee-minutes ·
+                          university-approval )──▶
+     ┌───────────────────────┐
+     │  executive-governance │   handles: university_executive    sees: university_executive
+     └───────────────────────┘
+↳ receives escalations from school-approvals / quality-assurance
+</code></pre>
+<p><strong>25) <code>audit-review</code></strong></p>
+<pre><code class="language-text">registrar ────────────┐
+it_administrator ─────┤──( grade-change · payment · clearance · hold · account · policy )──▶
+university_executive ─┘
+     ┌───────────────────────┐
+     │      audit-review     │   handles: registrar, it_administrator, university_executive
+     └───────────────────────┘   sees: same — backed by the `audit_logs` spine
+</code></pre>
+<h3>Guardian</h3>
+<p><strong>26) <code>guardian-summary</code></strong>  ⚠️ virtual (dedicated page; workspace rejects it)</p>
+<pre><code class="language-text">parent_guardian ◀──( consent-event · consent-medical · discipline-notice )── GuardianPage
+     ┌───────────────────────┐
+     │    guardian-summary   │   handles: (none — read-only)
+     └───────────────────────┘   sees: parent_guardian
+</code></pre>
+<blockquote>
+<p><strong>Reading the whole picture:</strong> 24 of the 26 queues are <em>direct</em> — the office that
+handles the work is the same office (or role set) that creates it. Only
+<strong><code>student-requests</code></strong> forwards automatically, and <strong><code>guardian-summary</code></strong> has no
+write side at all. Cross-queue traffic is carried by <em>shared category keys</em>
+(Appendix D.5), not by the router.</p>
+</blockquote>
+<hr>
+<h2>Appendix F — Mermaid Flowcharts (24 Direct Queues)</h2>
+<p>One <strong>separate</strong> Mermaid flowchart per direct queue — the 24 queues that are not
+the <code>student-requests</code> router and not the virtual <code>guardian-summary</code>.</p>
+<p><strong>Legend:</strong> <code>──▶</code> create/submit · <code>-.-&gt;</code> routed / hand-off / cross-link ·
+bold box = the work queue · <code>handles:</code> = owner roles · <code>sees:</code> = reader roles.</p>
+<h3>1. <code>teaching-services</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  IN["instructor"] --&gt;|"syllabus · course-material · messaging · office-hours · at-risk ·&lt;br/&gt;thesis-advising · workload · leave · substitute · grade-reminder ·&lt;br/&gt;research-profile · question-bank · invigilation · assessments"| Q["teaching-services&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: instructor"]
+  Q --&gt; SEE["sees: instructor"]
+  Q -.-&gt;|workload| DP["department-planning"]
+  Q -.-&gt;|leave| HR["human-resources"]
+  Q -.-&gt;|"invigilation / grade-reminder / assessments"| EX["examinations"]
+  Q -.-&gt;|thesis-advising| RE["research"]</pre></div>
+<h3>2. <code>department-planning</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  DH["department_head"] --&gt;|"course-offering · workload · grade-moderation · curriculum ·&lt;br/&gt;student-approval · budget · staff-review · recruitment · thesis-assignment"| Q["department-planning&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: department_head"]
+  Q --&gt; SEE["sees: department_head"]
+  Q -.-&gt;|curriculum| SA["school-approvals"]
+  Q -.-&gt;|"recruitment / staff-review"| HR["human-resources"]
+  Q -.-&gt;|"recruitment / staff-review"| SA</pre></div>
+<h3>3. <code>school-approvals</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  DEAN["dean"] --&gt;|"program · curriculum · timetable · grade-change · dismissal ·&lt;br/&gt;readmission · graduation · school-kpi · accreditation · staffing ·&lt;br/&gt;grant · disciplinary-appeal"| Q["school-approvals&lt;br/&gt;work queue"]
+  STU["student"] -.-&gt;|"grade-appeal (routed)"| Q
+  Q --&gt; OWN["handles: dean"]
+  Q --&gt; SEE["sees: dean"]
+  Q -.-&gt;|grade-change| AR["audit-review"]
+  Q -.-&gt;|accreditation| QA["quality-assurance"]
+  Q -.-&gt;|graduation| RS["registrar-services"]
+  Q -.-&gt;|graduation| SR["student-requests (router)"]
+  Q -.-&gt;|staffing| HR["human-resources"]
+  Q -.-&gt;|disciplinary-appeal| SAf["student-affairs"]</pre></div>
+<h3>4. <code>registrar-services</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  REG["registrar"] --&gt;|"admissions-record · enrollment · transcript-issue ·&lt;br/&gt;academic-calendar · promotion · registration-window · document-qr ·&lt;br/&gt;credit-transfer · duplicate-review · withdrawal-readmission ·&lt;br/&gt;graduation-checklist · diploma · grade-audit · alumni-handover"| Q["registrar-services&lt;br/&gt;work queue"]
+  SR["student-requests (router)"] -.-&gt;|"transcript-issue / document-qr"| Q
+  AD["admissions"] -.-&gt;|admissions-record| Q
+  SA["school-approvals"] -.-&gt;|graduation-checklist| Q
+  Q --&gt; OWN["handles: registrar"]
+  Q --&gt; SEE["sees: registrar · dean · university_executive&lt;br/&gt;(NOT restricted)"]</pre></div>
+<h3>5. <code>examinations</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  EO["examination_office"] --&gt;|"exam-timetable · rooms-seating · invigilation · eligibility ·&lt;br/&gt;result-publication · resit · malpractice"| Q["examinations&lt;br/&gt;work queue"]
+  TS["teaching-services"] -.-&gt;|invigilation| Q
+  SA["school-approvals"] -.-&gt;|timetable| Q
+  Q --&gt; OWN["handles: examination_office"]
+  Q --&gt; SEE["sees: examination_office"]</pre></div>
+<h3>6. <code>advising</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  AA["academic_advisor"] --&gt;|"meeting · course-plan · probation · welfare-referral"| Q["advising&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: academic_advisor"]
+  Q --&gt; SEE["sees: academic_advisor"]
+  Q -.-&gt;|welfare-referral| SAf["student-affairs"]</pre></div>
+<h3>7. <code>admissions</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  AO["admissions_officer"] --&gt;|"application · documents · entrance-exam · merit · offer ·&lt;br/&gt;waitlist · scholarship-quota · orientation"| Q["admissions&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: admissions_officer"]
+  Q --&gt; SEE["sees: admissions_officer"]
+  Q -.-&gt;|"approved application"| ID["create login + student ID"]
+  ID -.-&gt;|admissions-record| RS["registrar-services"]
+  Q -.-&gt;|scholarship-quota| FO["finance-operations"]</pre></div>
+<h3>8. <code>medical-leave</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  STU["student"] --&gt;|"leave-certificate"| Q["medical-leave&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: health_clinic"]
+  Q --&gt; SEE["sees: student · health_clinic"]
+  Q -.-&gt;|"medical-leave"| CO["clinic-operations"]</pre></div>
+<h3>9. <code>student-affairs</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  SAf["student_affairs"] --&gt;|"discipline · hearing · counseling-referral ·&lt;br/&gt;special-needs · complaint · lost-found"| Q["student-affairs&lt;br/&gt;work queue"]
+  STU["student"] -.-&gt;|"club-event (routed)"| Q
+  ADV["advising"] -.-&gt;|welfare-referral| Q
+  Q --&gt; OWN["handles: student_affairs"]
+  Q --&gt; SEE["sees: student_affairs"]
+  Q -.-&gt;|discipline| SA["school-approvals"]</pre></div>
+<h3>10. <code>clinic-operations</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  HC["health_clinic"] --&gt;|"appointment · prescription · medical-leave · vaccination"| Q["clinic-operations&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: health_clinic"]
+  Q --&gt; SEE["sees: health_clinic"]
+  Q -.-&gt;|"medical-leave"| ML["medical-leave"]</pre></div>
+<h3>11. <code>cafeteria</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  CS["cafeteria_services"] --&gt;|"meal-plan · sponsored-meals · meal-count"| Q["cafeteria&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: cafeteria_services"]
+  Q --&gt; SEE["sees: cafeteria_services"]
+  Q -.-&gt;|"meal-plan fees"| FO["finance-operations"]</pre></div>
+<h3>12. <code>campus-security</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  SEC["campus_security"] --&gt;|"entry-log · visitor · vehicle-pass · incident · exam-access"| Q["campus-security&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: campus_security"]
+  Q --&gt; SEE["sees: campus_security"]
+  Q -.-&gt;|exam-access| EX["examinations"]</pre></div>
+<h3>13. <code>housing</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  DORM["dormitory"] --&gt;|"room-allocation · swap · check-in-out · inventory ·&lt;br/&gt;maintenance · visitor-curfew · dorm-fee"| Q["housing&lt;br/&gt;work queue"]
+  STU["student"] -.-&gt;|"housing / roommate (routed)"| Q
+  Q --&gt; OWN["handles: dormitory"]
+  Q --&gt; SEE["sees: dormitory"]
+  Q -.-&gt;|dorm-fee| FO["finance-operations"]</pre></div>
+<h3>14. <code>library-services</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  LIB["library"] --&gt;|"catalog · circulation · fine · reservation ·&lt;br/&gt;digital-access · thesis-repository · clearance"| Q["library-services&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: library"]
+  Q --&gt; SEE["sees: library"]
+  Q -.-&gt;|clearance| CL["clearances table&lt;br/&gt;(library row)"]
+  Q -.-&gt;|fine| FO["finance-operations"]</pre></div>
+<h3>15. <code>laboratory-property</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  LP["laboratory_property"] --&gt;|"lab-booking · equipment-checkout · asset-inventory ·&lt;br/&gt;maintenance · safety-training · lab-clearance"| Q["laboratory-property&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: laboratory_property"]
+  Q --&gt; SEE["sees: laboratory_property · dean · university_executive&lt;br/&gt;(NOT restricted)"]
+  Q -.-&gt;|lab-clearance| CL["clearances table&lt;br/&gt;(laboratory row)"]</pre></div>
+<h3>16. <code>finance-operations</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  FIN["finance"] --&gt;|"scholarship · installment · loan · refund · penalty ·&lt;br/&gt;reconciliation · clearance · cashier-close"| Q["finance-operations&lt;br/&gt;work queue"]
+  AD["admissions"] -.-&gt;|scholarship| Q
+  LIB["library-services"] -.-&gt;|fine| Q
+  DORM["housing"] -.-&gt;|dorm-fee| Q
+  Q --&gt; OWN["handles: finance"]
+  Q --&gt; SEE["sees: finance"]
+  Q -.-&gt;|clearance| CL["clearances table&lt;br/&gt;(finance row)"]</pre></div>
+<h3>17. <code>campus-holds</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  REG["registrar"] --&gt;|"financial · library · disciplinary · academic · housing"| Q["campus-holds&lt;br/&gt;work queue"]
+  FIN["finance"] --&gt;|"same types"| Q
+  LIB["library"] --&gt;|"same types"| Q
+  SAf["student_affairs"] --&gt;|"same types"| Q
+  Q --&gt; OWN["handles: registrar · finance · library · student_affairs"]
+  Q --&gt; SEE["sees: same"]
+  Q -.-&gt;|"user Holds page"| RH["registration_holds table"]</pre></div>
+<h3>18. <code>human-resources</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  HR["hr_office"] --&gt;|"staff-record · contract · leave · attendance · recruitment ·&lt;br/&gt;promotion · training · performance"| Q["human-resources&lt;br/&gt;work queue"]
+  TS["teaching-services"] -.-&gt;|leave| Q
+  SA["school-approvals"] -.-&gt;|recruitment| Q
+  DP["department-planning"] -.-&gt;|recruitment| Q
+  Q --&gt; OWN["handles: hr_office"]
+  Q --&gt; SEE["sees: hr_office"]</pre></div>
+<h3>19. <code>it-services</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  IT["it_administrator"] --&gt;|"account · password-reset · wifi-access · backup ·&lt;br/&gt;system-health · email-lms"| Q["it-services&lt;br/&gt;work queue"]
+  Q --&gt; OWN["handles: it_administrator"]
+  Q --&gt; SEE["sees: it_administrator"]</pre></div>
+<h3>20. <code>research</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  RP["research_postgraduate"] --&gt;|"proposal · supervisor · defense · plagiarism ·&lt;br/&gt;funding · publication"| Q["research&lt;br/&gt;work queue"]
+  STU["student"] -.-&gt;|"thesis (routed)"| Q
+  TS["teaching-services"] -.-&gt;|"supervisor / defense"| Q
+  DP["department-planning"] -.-&gt;|thesis-assignment| Q
+  Q --&gt; OWN["handles: research_postgraduate"]
+  Q --&gt; SEE["sees: research_postgraduate"]
+  Q -.-&gt;|funding| SA["school-approvals"]</pre></div>
+<h3>21. <code>career-alumni</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  CA["career_alumni"] --&gt;|"employer · job-posting · cv · tracer-survey · alumni-event"| Q["career-alumni&lt;br/&gt;work queue"]
+  STU["student"] -.-&gt;|"internship (routed)"| Q
+  RS["registrar-services"] -.-&gt;|alumni-handover| Q
+  Q --&gt; OWN["handles: career_alumni"]
+  Q --&gt; SEE["sees: career_alumni"]</pre></div>
+<h3>22. <code>quality-assurance</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  QA["quality_assurance"] --&gt;|"course-evaluation · accreditation · internal-audit · compliance"| Q["quality-assurance&lt;br/&gt;work queue"]
+  SA["school-approvals"] -.-&gt;|accreditation| Q
+  Q --&gt; OWN["handles: quality_assurance"]
+  Q --&gt; SEE["sees: quality_assurance"]</pre></div>
+<h3>23. <code>executive-governance</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  UE["university_executive"] --&gt;|"university-kpi · policy · senate-decision ·&lt;br/&gt;committee-minutes · university-approval"| Q["executive-governance&lt;br/&gt;work queue"]
+  SA["school-approvals"] -.-&gt;|escalation| Q
+  QA["quality-assurance"] -.-&gt;|escalation| Q
+  Q --&gt; OWN["handles: university_executive"]
+  Q --&gt; SEE["sees: university_executive"]</pre></div>
+<h3>24. <code>audit-review</code></h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  REG["registrar"] --&gt;|"grade-change · payment · clearance · hold · account · policy"| Q["audit-review&lt;br/&gt;work queue"]
+  IT["it_administrator"] --&gt;|"same types"| Q
+  UE["university_executive"] --&gt;|"same types"| Q
+  Q --&gt; OWN["handles: registrar · it_administrator · university_executive"]
+  Q --&gt; SEE["sees: same"]
+  Q -.-&gt;|"audit spine"| AL["audit_logs table"]</pre></div>
+<blockquote>
+<p>The two queues <strong>not</strong> diagrammed here are <code>student-requests</code> (the router — see
+D.2/E-8) and <code>guardian-summary</code> (virtual, read-only — see E-26).</p>
+</blockquote>
+<hr>
+<h2>Appendix G — Mermaid: The Two Non-Direct Queues</h2>
+<p>Completing the set of 26 with the two that are <strong>not</strong> direct queues: the
+<code>student-requests</code> <strong>router</strong> and the virtual <code>guardian-summary</code>.</p>
+<h3>25. <code>student-requests</code> — the router hub</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  STU["student&lt;br/&gt;(only creator)"] --&gt;|"all 15 request types:&lt;br/&gt;transcript · enrollment-letter · certificate · grade-appeal ·&lt;br/&gt;overload · withdrawal · substitution · housing · roommate ·&lt;br/&gt;club-event · volunteer-hours · internship · thesis ·&lt;br/&gt;graduation · clearance-apply"| Q["student-requests&lt;br/&gt;ROUTER hub"]
+  Q --&gt; OWN["handles: registrar · academic_advisor"]
+  Q --&gt; SEE["sees: student · registrar · academic_advisor"]
+  Q -.-&gt;|"grade-appeal"| SA["school-approvals (Dean)"]
+  Q -.-&gt;|"housing · roommate"| HO["housing (Dormitory)"]
+  Q -.-&gt;|"club-event"| SAf["student-affairs"]
+  Q -.-&gt;|"internship"| CA["career-alumni"]
+  Q -.-&gt;|"thesis"| RE["research"]
+  Q -.-&gt;|"clearance-apply"| CL["clearances table&lt;br/&gt;5 rows: library · finance ·&lt;br/&gt;dormitory · laboratory · department"]
+  Q -.-&gt;|"every other category&lt;br/&gt;stays here"| STAY["registrar / advisor&lt;br/&gt;handle in place"]</pre></div>
+<h3>26. <code>guardian-summary</code> — virtual, read-only</h3>
+<div class="mermaid-wrap"><pre class="mermaid">flowchart LR
+  WS["any workspace request&lt;br/&gt;/api/workspace/guardian-summary"] -.-&gt;|"rejected"| GS["guardian-summary&lt;br/&gt;virtual queue&lt;br/&gt;(defined in config)"]
+  GS --&gt;|"rendered by the dedicated page,&lt;br/&gt;NOT the generic workspace"| GP["GuardianPage&lt;br/&gt;(/api/guardian/student)"]
+  GP --&gt;|"consent-event · consent-medical · discipline-notice"| PG["parent_guardian"]
+  PG --&gt; SEE["sees: parent_guardian&lt;br/&gt;(read-only viewer)"]
+  PG -.-&gt;|"any write attempt"| NO["handles: none"]
+  GP -.-&gt;|"data comes from linked student's&lt;br/&gt;registrations, holds, clinic, discipline"| DATA["student records"]</pre></div>
+<blockquote>
+<p>That completes all 26 queues: <strong>24 direct</strong> (Appendix F) + the <strong>router</strong>
+<code>student-requests</code> + the <strong>virtual</strong> <code>guardian-summary</code> (this appendix).</p>
+</blockquote>
+<hr>
+<p><em>End of documentation.</em></p>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: "loose",
+    theme: "default",
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: "basis" }
+  });
+  async function run() {
+    const nodes = Array.from(document.querySelectorAll("pre.mermaid"));
+    let n = 0;
+    for (const node of nodes) {
+      const src = node.textContent || "";
+      try {
+        const { svg } = await mermaid.render("mmd" + (n++), src);
+        node.innerHTML = svg;
+      } catch (e) {
+        node.textContent = "Mermaid error: " + (e && e.message ? e.message : e);
+      }
+    }
+    document.documentElement.setAttribute("data-mermaid-done", "1");
+  }
+  run();
+</script>
+</body>
+</html>
